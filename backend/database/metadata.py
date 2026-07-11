@@ -2,4 +2,28 @@
 
 # Import all models to ensure they are discovered by Alembic's env.py
 from backend.database.session import Base  # noqa: F401
-from backend.models.base import Recommendation  # noqa: F401
+
+# Import all models from our package to register them with metadata
+from backend.models import (  # noqa: F401
+    Article,
+    Backlink,
+    BacklinkOpportunity,
+    Competitor,
+    CompetitorPage,
+    GAData,
+    GSCData,
+    InternalLink,
+    Keyword,
+    KeywordCluster,
+    Page,
+    Recommendation,
+    Report,
+    SchemaMarkup,
+    SERPRanking,
+    Task,
+    User,
+    Website,
+    WebsiteKeyword,
+    Workspace,
+    workspace_users,
+)
