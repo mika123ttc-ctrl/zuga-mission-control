@@ -30,8 +30,7 @@ def generate_recommendations(payload: GenerateRequest, db: Session = Depends(get
         return recommendations
     except Exception as e:
         raise HTTPException(
-            status_code=500,
-            detail=f"Failed to generate recommendations: {str(e)}"
+            status_code=500, detail=f"Failed to generate recommendations: {str(e)}"
         ) from e
 
 

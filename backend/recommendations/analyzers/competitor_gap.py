@@ -20,10 +20,7 @@ class CompetitorGapAnalyzer(BaseAnalyzer):
             session.query(WebsiteKeyword, Keyword)
             .join(Keyword, WebsiteKeyword.keyword_id == Keyword.id)
             .filter(WebsiteKeyword.website_id == website_id)
-            .filter(
-                (WebsiteKeyword.ranking.is_(None))
-                | (WebsiteKeyword.ranking > 30)
-            )
+            .filter((WebsiteKeyword.ranking.is_(None)) | (WebsiteKeyword.ranking > 30))
             .filter(Keyword.search_volume >= 500)
             .all()
         )

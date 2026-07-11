@@ -25,9 +25,7 @@ engine = create_engine(
     connect_args={"check_same_thread": False},
     poolclass=StaticPool,
 )
-TestingSessionLocal = sessionmaker(
-    autocommit=False, autoflush=False, bind=engine
-)
+TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
 @pytest.fixture(name="db_session", scope="module")
@@ -235,9 +233,7 @@ def test_recommendation_engine_and_api(db_session, client):
     assert roi_scores == sorted(roi_scores, reverse=True)
 
     # 7. Test FastAPI Route: generate
-    response = client.post(
-        "/api/v1/recommendations/generate", json={"website_id": 1}
-    )
+    response = client.post("/api/v1/recommendations/generate", json={"website_id": 1})
     assert response.status_code == 200
     data = response.json()
     assert len(data) > 0

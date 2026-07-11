@@ -29,7 +29,7 @@ class TechnicalSEOAnalyzer(BaseAnalyzer):
                 traffic_opportunity=70,
                 business_value=65,
                 estimated_effort=15,  # Very Easy Effort
-                confidence=0.90
+                confidence=0.90,
             )
 
             desc = (
@@ -45,16 +45,18 @@ class TechnicalSEOAnalyzer(BaseAnalyzer):
                     category=self.category,
                     priority=score_details.opportunity_score,
                     estimated_impact=score_details.estimated_impact,
-                    difficulty=self.get_difficulty_string(score_details.estimated_effort),
+                    difficulty=self.get_difficulty_string(
+                        score_details.estimated_effort
+                    ),
                     confidence_score=score_details.confidence,
                     reason="H1 header is missing, impairing ranking signals.",
                     suggested_actions=[
                         "Identify the primary topic or search term of this page.",
                         f"Add a single, clear, optimized H1 tag at the top of {p.url}.",
-                        "Verify that there is exactly one H1 tag on the page."
+                        "Verify that there is exactly one H1 tag on the page.",
                     ],
                     page_id=p.id,
-                    roi_score=score_details.opportunity_score
+                    roi_score=score_details.opportunity_score,
                 )
             )
 
@@ -76,7 +78,7 @@ class TechnicalSEOAnalyzer(BaseAnalyzer):
                 traffic_opportunity=60,
                 business_value=55,
                 estimated_effort=15,  # Very Easy Effort
-                confidence=0.85
+                confidence=0.85,
             )
 
             desc = (
@@ -92,16 +94,18 @@ class TechnicalSEOAnalyzer(BaseAnalyzer):
                     category=self.category,
                     priority=score_details.opportunity_score,
                     estimated_impact=score_details.estimated_impact,
-                    difficulty=self.get_difficulty_string(score_details.estimated_effort),
+                    difficulty=self.get_difficulty_string(
+                        score_details.estimated_effort
+                    ),
                     confidence_score=score_details.confidence,
                     reason="Meta description is missing.",
                     suggested_actions=[
                         "Write a compelling summary of the page under 160 characters.",
                         "Include the page's primary target keyword and CTA.",
-                        "Add the meta description tag to the HTML head of the page."
+                        "Add the meta description tag to the HTML head of the page.",
                     ],
                     page_id=p.id,
-                    roi_score=score_details.opportunity_score
+                    roi_score=score_details.opportunity_score,
                 )
             )
 

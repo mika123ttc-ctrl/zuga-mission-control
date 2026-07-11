@@ -37,7 +37,7 @@ class CTROptimizationAnalyzer(BaseAnalyzer):
 
             # Try to associate with a page
             page_id = None
-            keyword_slug = k.keyword.lower().replace(' ', '-')
+            keyword_slug = k.keyword.lower().replace(" ", "-")
             page_query = (
                 session.query(Page)
                 .filter(Page.website_id == website_id)

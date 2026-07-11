@@ -40,7 +40,7 @@ class ContentAnalyzer(BaseAnalyzer):
 
             # Let's see if we can find a page associated with this keyword
             page_id = None
-            keyword_slug = k.keyword.lower().replace(' ', '-')
+            keyword_slug = k.keyword.lower().replace(" ", "-")
             page_query = (
                 session.query(Page)
                 .filter(Page.website_id == website_id)
