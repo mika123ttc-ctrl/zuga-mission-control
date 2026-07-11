@@ -1,4 +1,5 @@
 from typing import List, Optional
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
@@ -15,10 +16,7 @@ router = APIRouter(prefix="/recommendations")
 
 
 @router.post("/generate", response_model=List[RecommendationOutput])
-def generate_recommendations(
-    payload: GenerateRequest,
-    db: Session = Depends(get_db)
-):
+def generate_recommendations(payload: GenerateRequest, db: Session = Depends(get_db)):
     """
     Triggers the rule-based AI Recommendation Engine for a specific website.
     Runs modular heuristics, calculates weighted opportunity scores,
@@ -27,29 +25,29 @@ def generate_recommendations(
     engine = RecommendationEngine()
     try:
         recommendations = engine.generate_recommendations(
-            session=db,
-            website_id=payload.website_id,
-            persist=True
+            session=db, website_id=payload.website_id, persist=True
         )
         return recommendations
     except Exception as e:
         raise HTTPException(
             status_code=500,
             detail=f"Failed to generate recommendations: {str(e)}"
-        )
+        ) from e
 
 
 @router.get("", response_model=List[RecommendationDB])
 def list_recommendations(
     website_id: Optional[int] = Query(None, description="Filter by website ID"),
     category: Optional[str] = Query(None, description="Filter by category"),
-    status: Optional[str] = Query(None, description="Filter by status (e.g. Todo, In Progress, Done)"),
+    status: Optional[str] = Query(
+        None, description="Filter by status (e.g. Todo, In Progress, Done)"
+    ),
     limit: int = Query(100, ge=1, le=1000),
     offset: int = Query(0, ge=0),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
 ):
     """
-    Retrieves all recommendations with optional filters for website, category, and status.
+    Retrieves all recommendations with optional filters.
     Results are returned prioritized by opportunity/ROI score (descending).
     """
     query = db.query(Recommendation)
@@ -70,10 +68,7 @@ def list_recommendations(
 
 
 @router.get("/{id}", response_model=RecommendationDB)
-def get_recommendation(
-    id: int,
-    db: Session = Depends(get_db)
-):
+def get_recommendation(id: int, db: Session = Depends(get_db)):
     """
     Fetches a specific recommendation by its ID.
     Raises a 404 error if not found.
@@ -81,7 +76,6 @@ def get_recommendation(
     rec = db.query(Recommendation).filter(Recommendation.id == id).first()
     if not rec:
         raise HTTPException(
-            status_code=404,
-            detail=f"Recommendation with ID {id} not found"
+            status_code=404, detail=f"Recommendation with ID {id} not found"
         )
     return rec

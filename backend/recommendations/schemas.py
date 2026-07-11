@@ -1,29 +1,45 @@
-from typing import List, Optional
 from datetime import datetime
+from typing import List, Optional
+
 from pydantic import BaseModel, Field
 
 
 class ScoringWeights(BaseModel):
     """Configurable weights for the Weighted Opportunity Score formula."""
-    traffic_opportunity: float = Field(0.35, description="Weight for Traffic Opportunity (0-1)")
+
+    traffic_opportunity: float = Field(
+        0.35, description="Weight for Traffic Opportunity (0-1)"
+    )
     business_value: float = Field(0.25, description="Weight for Business Value (0-1)")
-    ease_of_implementation: float = Field(0.20, description="Weight for Ease of Implementation (0-1)")
+    ease_of_implementation: float = Field(
+        0.20, description="Weight for Ease of Implementation (0-1)"
+    )
     confidence: float = Field(0.20, description="Weight for Confidence (0-1)")
 
 
 class OpportunityScoreDetails(BaseModel):
     """Detailed scores computed by the scoring engine."""
-    opportunity_score: int = Field(..., ge=0, le=100, description="Weighted opportunity score (0-100)")
-    estimated_impact: int = Field(..., ge=1, le=100, description="Estimated impact score (1-100)")
-    estimated_effort: int = Field(..., ge=1, le=100, description="Estimated effort score (1-100)")
-    confidence: float = Field(..., ge=0.0, le=1.0, description="Confidence score (0.0 to 1.0)")
+
+    opportunity_score: int = Field(
+        ..., ge=0, le=100, description="Weighted opportunity score (0-100)"
+    )
+    estimated_impact: int = Field(
+        ..., ge=1, le=100, description="Estimated impact score (1-100)"
+    )
+    estimated_effort: int = Field(
+        ..., ge=1, le=100, description="Estimated effort score (1-100)"
+    )
+    confidence: float = Field(
+        ..., ge=0.0, le=1.0, description="Confidence score (0.0 to 1.0)"
+    )
 
 
 class RecommendationOutput(BaseModel):
     """Standardized representation of a generated recommendation."""
+
     title: str
     description: str
-    category: str  # Content, Technical SEO, Internal Linking, Keyword Optimization, CTR Optimization, Schema, Backlinks, Competitor Gap
+    category: str  # Content, Technical SEO, Internal Linking, etc.
     priority: int = Field(..., ge=1, le=100)
     estimated_impact: int = Field(..., ge=1, le=100)
     difficulty: str  # Easy, Medium, Hard
@@ -36,6 +52,7 @@ class RecommendationOutput(BaseModel):
 
 class RecommendationDB(BaseModel):
     """Schema representing a persisted recommendation record in the database."""
+
     id: int
     website_id: int
     page_id: Optional[int] = None
@@ -54,11 +71,10 @@ class RecommendationDB(BaseModel):
     created_at: datetime
     updated_at: datetime
 
-    model_config = {
-        "from_attributes": True
-    }
+    model_config = {"from_attributes": True}
 
 
 class GenerateRequest(BaseModel):
     """Request body schema for triggering recommendation generation."""
+
     website_id: int

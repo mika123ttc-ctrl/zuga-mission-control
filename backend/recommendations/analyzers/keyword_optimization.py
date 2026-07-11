@@ -1,13 +1,15 @@
 from typing import List
+
 from sqlalchemy import func
 from sqlalchemy.orm import Session
-from backend.models.keyword import SERPRanking, Keyword
+
+from backend.models.keyword import Keyword, SERPRanking
 from backend.recommendations.analyzers.base import BaseAnalyzer
 from backend.recommendations.schemas import RecommendationOutput
 
 
 class KeywordOptimizationAnalyzer(BaseAnalyzer):
-    """Analyzes keyword targeting and identifies overlap or cannibalization issues."""
+    """Analyzes keyword targeting and overlap issues."""
 
     category: str = "Keyword Optimization"
 
@@ -15,9 +17,11 @@ class KeywordOptimizationAnalyzer(BaseAnalyzer):
         recommendations = []
 
         # Rule: Keyword cannibalization detected -> Merge/Optimize Pages
-        # Group SERPRanking by keyword_id and find cases with more than 1 distinct URL
         cannibalized_keywords = (
-            session.query(SERPRanking.keyword_id, func.count(func.distinct(SERPRanking.url)).label("url_count"))
+            session.query(
+                SERPRanking.keyword_id,
+                func.count(func.distinct(SERPRanking.url)).label("url_count"),
+            )
             .filter(SERPRanking.website_id == website_id)
             .group_by(SERPRanking.keyword_id)
             .having(func.count(func.distinct(SERPRanking.url)) > 1)
@@ -43,30 +47,42 @@ class KeywordOptimizationAnalyzer(BaseAnalyzer):
                 traffic_opportunity=80,
                 business_value=75,
                 estimated_effort=60,  # Harder effort (Medium/Hard)
-                confidence=0.85
+                confidence=0.85,
             )
+
+            desc = (
+                f"Multiple pages ({', '.join(url_list[:3])}) are "
+                f"ranking/competing for the exact same keyword '{k.keyword}'. "
+                "Keyword cannibalization splits link equity and confuses search "
+                "engines on which page to prioritize."
+            )
+
+            reason_text = (
+                f"Detected {url_count} different URLs ranking on Google for "
+                f"'{k.keyword}' simultaneously."
+            )
+
+            suggested_actions = [
+                "Choose one high-authority 'master' page as the main target.",
+                "Consolidate thin/overlapping content into the master page.",
+                "Set up 301 redirects or canonical tags if necessary.",
+            ]
 
             recommendations.append(
                 RecommendationOutput(
                     title=f"Resolve keyword cannibalization for keyword '{k.keyword}'",
-                    description=(
-                        f"Multiple pages ({', '.join(url_list[:3])}) are ranking/competing for "
-                        f"the exact same keyword '{k.keyword}'. Keyword cannibalization splits link equity "
-                        f"and confuses search engines on which page to prioritize."
-                    ),
+                    description=desc,
                     category=self.category,
                     priority=score_details.opportunity_score,
                     estimated_impact=score_details.estimated_impact,
-                    difficulty=self.get_difficulty_string(score_details.estimated_effort),
+                    difficulty=self.get_difficulty_string(
+                        score_details.estimated_effort
+                    ),
                     confidence_score=score_details.confidence,
-                    reason=f"Detected {url_count} different URLs ranking on Google for '{k.keyword}' simultaneously.",
-                    suggested_actions=[
-                        "Choose one high-authority 'master' page to be the main ranking target.",
-                        "Consolidate thin/overlapping content from the weaker pages into the master page.",
-                        "Set up 301 redirects from the weaker pages to the master, or use canonical tags if keeping both is necessary."
-                    ],
+                    reason=reason_text,
+                    suggested_actions=suggested_actions,
                     page_id=None,
-                    roi_score=score_details.opportunity_score
+                    roi_score=score_details.opportunity_score,
                 )
             )
 

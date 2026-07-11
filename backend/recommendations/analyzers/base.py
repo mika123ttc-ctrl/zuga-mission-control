@@ -1,6 +1,12 @@
 from typing import List, Optional
+
 from sqlalchemy.orm import Session
-from backend.recommendations.schemas import ScoringWeights, OpportunityScoreDetails, RecommendationOutput
+
+from backend.recommendations.schemas import (
+    OpportunityScoreDetails,
+    RecommendationOutput,
+    ScoringWeights,
+)
 
 
 class BaseAnalyzer:
@@ -12,15 +18,15 @@ class BaseAnalyzer:
         self.weights = weights or ScoringWeights()
 
     def analyze(self, session: Session, website_id: int) -> List[RecommendationOutput]:
-        """Analyze the database for this specific category and return generated recommendations."""
+        """Analyze database and return generated recommendations."""
         raise NotImplementedError("Subclasses must implement analyze()")
 
     def calculate_opportunity_score(
         self,
         traffic_opportunity: int,  # 1-100
-        business_value: int,       # 1-100
-        estimated_effort: int,     # 1-100 (where ease_of_implementation is 100 - estimated_effort)
-        confidence: float,         # 0.0 to 1.0
+        business_value: int,  # 1-100
+        estimated_effort: int,  # 1-100 (ease = 100 - effort)
+        confidence: float,  # 0.0 to 1.0
     ) -> OpportunityScoreDetails:
         """
         Calculates the weighted Opportunity Score based on configuration.
@@ -34,19 +40,19 @@ class BaseAnalyzer:
         confidence_scaled = confidence * 100.0
 
         score = (
-            (self.weights.traffic_opportunity * traffic_opportunity) +
-            (self.weights.business_value * business_value) +
-            (self.weights.ease_of_implementation * ease_of_implementation) +
-            (self.weights.confidence * confidence_scaled)
+            (self.weights.traffic_opportunity * traffic_opportunity)
+            + (self.weights.business_value * business_value)
+            + (self.weights.ease_of_implementation * ease_of_implementation)
+            + (self.weights.confidence * confidence_scaled)
         )
 
         final_score = max(0, min(100, int(round(score))))
 
         return OpportunityScoreDetails(
             opportunity_score=final_score,
-            estimated_impact=traffic_opportunity,  # directly proportional to traffic opportunity
+            estimated_impact=traffic_opportunity,
             estimated_effort=estimated_effort,
-            confidence=confidence
+            confidence=confidence,
         )
 
     def get_difficulty_string(self, estimated_effort: int) -> str:

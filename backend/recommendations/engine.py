@@ -1,21 +1,24 @@
 from typing import List, Optional
+
 from sqlalchemy.orm import Session
 
 from backend.models.recommendation import Recommendation
-from backend.recommendations.schemas import ScoringWeights, RecommendationOutput
-from backend.recommendations.analyzers.base import BaseAnalyzer
-from backend.recommendations.analyzers.content import ContentAnalyzer
-from backend.recommendations.analyzers.technical_seo import TechnicalSEOAnalyzer
-from backend.recommendations.analyzers.internal_links import InternalLinkAnalyzer
-from backend.recommendations.analyzers.keyword_optimization import KeywordOptimizationAnalyzer
-from backend.recommendations.analyzers.ctr_optimization import CTROptimizationAnalyzer
-from backend.recommendations.analyzers.schema import SchemaAnalyzer
 from backend.recommendations.analyzers.backlinks import BacklinkAnalyzer
+from backend.recommendations.analyzers.base import BaseAnalyzer
 from backend.recommendations.analyzers.competitor_gap import CompetitorGapAnalyzer
+from backend.recommendations.analyzers.content import ContentAnalyzer
+from backend.recommendations.analyzers.ctr_optimization import CTROptimizationAnalyzer
+from backend.recommendations.analyzers.internal_links import InternalLinkAnalyzer
+from backend.recommendations.analyzers.keyword_optimization import (
+    KeywordOptimizationAnalyzer,
+)
+from backend.recommendations.analyzers.schema import SchemaAnalyzer
+from backend.recommendations.analyzers.technical_seo import TechnicalSEOAnalyzer
+from backend.recommendations.schemas import RecommendationOutput, ScoringWeights
 
 
 class RecommendationEngine:
-    """Core orchestrator engine that executes modular analyzers, scores recommendations, and manages persistence."""
+    """Core orchestrator engine that executes modular analyzers."""
 
     def __init__(self, weights: Optional[ScoringWeights] = None):
         self.weights = weights or ScoringWeights()
@@ -53,9 +56,10 @@ class RecommendationEngine:
             except Exception as e:
                 # Log error and continue to ensure engine resilience
                 import logging
+
                 logging.getLogger(__name__).error(
                     f"Error in analyzer {analyzer.__class__.__name__}: {str(e)}",
-                    exc_info=True
+                    exc_info=True,
                 )
 
         # Rank recommendations by opportunity score (roi_score) descending
@@ -65,8 +69,7 @@ class RecommendationEngine:
             # 1. Clear existing recommendations in 'Todo' status for this website
             # to prevent overlapping or duplicate active recommendations
             session.query(Recommendation).filter(
-                Recommendation.website_id == website_id,
-                Recommendation.status == "Todo"
+                Recommendation.website_id == website_id, Recommendation.status == "Todo"
             ).delete()
 
             # 2. Persist newly ranked recommendations
@@ -85,7 +88,7 @@ class RecommendationEngine:
                     difficulty=rec.difficulty,
                     confidence_score=rec.confidence_score,
                     reason=rec.reason,
-                    suggested_actions=rec.suggested_actions
+                    suggested_actions=rec.suggested_actions,
                 )
                 session.add(db_rec)
 

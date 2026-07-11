@@ -1,7 +1,9 @@
 from datetime import datetime, timedelta
 from typing import List
+
 from sqlalchemy.orm import Session
-from backend.models.keyword import WebsiteKeyword, Keyword
+
+from backend.models.keyword import Keyword, WebsiteKeyword
 from backend.models.page import Page
 from backend.models.recommendation import Article
 from backend.recommendations.analyzers.base import BaseAnalyzer
@@ -33,36 +35,54 @@ class ContentAnalyzer(BaseAnalyzer):
                 traffic_opportunity=85,
                 business_value=80,
                 estimated_effort=40,  # Medium Effort
-                confidence=0.85
+                confidence=0.85,
             )
 
             # Let's see if we can find a page associated with this keyword
             page_id = None
-            page_query = session.query(Page).filter(Page.website_id == website_id).filter(Page.url.like(f"%{k.keyword.lower().replace(' ', '-')}%")).first()
+            keyword_slug = k.keyword.lower().replace(' ', '-')
+            page_query = (
+                session.query(Page)
+                .filter(Page.website_id == website_id)
+                .filter(Page.url.like(f"%{keyword_slug}%"))
+                .first()
+            )
             if page_query:
                 page_id = page_query.id
+
+            desc = (
+                f"Your website ranks at position {wk.ranking} for '{k.keyword}' "
+                f"with a high impression count of {wk.impressions}. Modest content "
+                "improvements can push this page to the first page of Google, "
+                "dramatically increasing clicks."
+            )
+
+            reason_text = (
+                f"Keyword '{k.keyword}' is on the cusp of Page 1 "
+                f"(Rank {wk.ranking}) with a high impression rate ({wk.impressions})."
+            )
+
+            suggested_actions = [
+                f"Audit top-3 competitor pages ranking for '{k.keyword}'.",
+                "Incorporate highly relevant subtopics, variations, and user FAQs.",
+                "Improve keyword usage naturally within headers and early body text.",
+            ]
 
             recommendations.append(
                 RecommendationOutput(
                     title=f"Optimize content to push keyword '{k.keyword}' onto Page 1",
-                    description=(
-                        f"Your website ranks at position {wk.ranking} for '{k.keyword}' "
-                        f"with a high impression count of {wk.impressions}. Modest content improvements "
-                        f"can push this page to the first page of Google, dramatically increasing clicks."
-                    ),
+                    description=desc,
                     category=self.category,
                     priority=score_details.opportunity_score,
                     estimated_impact=score_details.estimated_impact,
-                    difficulty=self.get_difficulty_string(score_details.estimated_effort),
+                    difficulty=self.get_difficulty_string(
+                        score_details.estimated_effort
+                    ),
                     confidence_score=score_details.confidence,
-                    reason=f"Keyword '{k.keyword}' is on the cusp of Page 1 (Rank {wk.ranking}) with a high impression rate ({wk.impressions}).",
-                    suggested_actions=[
-                        f"Audit top-3 competitor pages ranking for '{k.keyword}'.",
-                        "Incorporate highly relevant subtopics, variations, and user FAQs.",
-                        "Improve keyword usage naturally within headers and early body text."
-                    ],
+                    reason=reason_text,
+                    suggested_actions=suggested_actions,
                     page_id=page_id,
-                    roi_score=score_details.opportunity_score
+                    roi_score=score_details.opportunity_score,
                 )
             )
 
@@ -82,29 +102,40 @@ class ContentAnalyzer(BaseAnalyzer):
                 traffic_opportunity=65,
                 business_value=60,
                 estimated_effort=30,  # Easy/Medium Effort
-                confidence=0.80
+                confidence=0.80,
             )
+
+            desc = (
+                f"The article '{art.title}' has not been updated in over "
+                "12 months. Search engines and users favor fresh content."
+            )
+
+            reason_text = (
+                "Content is older than 12 months and likely has declining ranking "
+                "momentum due to freshness factors."
+            )
+
+            suggested_actions = [
+                "Update outdated statistics, screenshots, references, or dates.",
+                "Add a paragraph summarizing recent industry developments or trends.",
+                "Republish with a modern date and request re-indexing.",
+            ]
 
             recommendations.append(
                 RecommendationOutput(
                     title=f"Refresh outdated article: '{art.title}'",
-                    description=(
-                        f"The article '{art.title}' has not been updated in over 12 months. "
-                        f"Search engines and users favor fresh content with modern, accurate facts."
-                    ),
+                    description=desc,
                     category=self.category,
                     priority=score_details.opportunity_score,
                     estimated_impact=score_details.estimated_impact,
-                    difficulty=self.get_difficulty_string(score_details.estimated_effort),
+                    difficulty=self.get_difficulty_string(
+                        score_details.estimated_effort
+                    ),
                     confidence_score=score_details.confidence,
-                    reason="Content is older than 12 months and likely has declining ranking momentum due to freshness factors.",
-                    suggested_actions=[
-                        "Update outdated statistics, screenshots, references, or dates.",
-                        "Add a paragraph summarizing recent industry developments or trends.",
-                        "Republish with a modern date and request re-indexing."
-                    ],
+                    reason=reason_text,
+                    suggested_actions=suggested_actions,
                     page_id=None,
-                    roi_score=score_details.opportunity_score
+                    roi_score=score_details.opportunity_score,
                 )
             )
 
