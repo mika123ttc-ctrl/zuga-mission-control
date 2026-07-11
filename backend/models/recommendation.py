@@ -26,7 +26,9 @@ class Recommendation(BaseModel):
     # Relationships
     website = relationship("Website", back_populates="recommendations")
     page = relationship("Page", back_populates="recommendations")
-    tasks = relationship("Task", back_populates="recommendation", cascade="all, delete-orphan")
+    tasks = relationship(
+        "Task", back_populates="recommendation", cascade="all, delete-orphan"
+    )
 
 
 class Task(BaseModel):

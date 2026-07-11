@@ -15,9 +15,15 @@ class Keyword(BaseModel):
     intent = Column(String(50), nullable=True, index=True)
 
     # Relationships
-    website_keywords = relationship("WebsiteKeyword", back_populates="keyword", cascade="all, delete-orphan")
-    serp_rankings = relationship("SERPRanking", back_populates="keyword", cascade="all, delete-orphan")
-    gsc_data = relationship("GSCData", back_populates="keyword", cascade="all, delete-orphan")
+    website_keywords = relationship(
+        "WebsiteKeyword", back_populates="keyword", cascade="all, delete-orphan"
+    )
+    serp_rankings = relationship(
+        "SERPRanking", back_populates="keyword", cascade="all, delete-orphan"
+    )
+    gsc_data = relationship(
+        "GSCData", back_populates="keyword", cascade="all, delete-orphan"
+    )
     articles = relationship("Article", back_populates="target_keyword")
 
 
@@ -49,7 +55,9 @@ class WebsiteKeyword(BaseModel):
         ForeignKey("keywords.id", ondelete="CASCADE"), nullable=False, index=True
     )
     cluster_id = Column(
-        ForeignKey("keyword_clusters.id", ondelete="SET NULL"), nullable=True, index=True
+        ForeignKey("keyword_clusters.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
     )
     ranking = Column(Integer, nullable=True, index=True)
     clicks = Column(Integer, default=0, nullable=False)

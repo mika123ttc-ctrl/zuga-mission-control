@@ -1,4 +1,14 @@
-from sqlalchemy import Column, Date, DateTime, Float, ForeignKey, Integer, Numeric, String, JSON
+from sqlalchemy import (
+    JSON,
+    Column,
+    Date,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    Numeric,
+    String,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
 

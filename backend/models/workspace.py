@@ -8,7 +8,11 @@ from backend.models.base import BaseModel
 workspace_users = Table(
     "workspace_users",
     Base.metadata,
-    Column("workspace_id", ForeignKey("workspaces.id", ondelete="CASCADE"), primary_key=True),
+    Column(
+        "workspace_id",
+        ForeignKey("workspaces.id", ondelete="CASCADE"),
+        primary_key=True,
+    ),
     Column("user_id", ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
 )
 
@@ -42,7 +46,7 @@ class Workspace(BaseModel):
     name = Column(String(100), nullable=False)
 
     # Relationships
-    users = relationship(
-        "User", secondary=workspace_users, back_populates="workspaces"
+    users = relationship("User", secondary=workspace_users, back_populates="workspaces")
+    websites = relationship(
+        "Website", back_populates="workspace", cascade="all, delete-orphan"
     )
-    websites = relationship("Website", back_populates="workspace", cascade="all, delete-orphan")

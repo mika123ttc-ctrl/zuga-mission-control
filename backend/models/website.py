@@ -19,7 +19,9 @@ class Website(BaseModel):
     # Relationships
     workspace = relationship("Workspace", back_populates="websites")
     pages = relationship("Page", back_populates="website", cascade="all, delete-orphan")
-    competitors = relationship("Competitor", back_populates="website", cascade="all, delete-orphan")
+    competitors = relationship(
+        "Competitor", back_populates="website", cascade="all, delete-orphan"
+    )
     keyword_clusters = relationship(
         "KeywordCluster", back_populates="website", cascade="all, delete-orphan"
     )
@@ -32,14 +34,22 @@ class Website(BaseModel):
     backlink_opportunities = relationship(
         "BacklinkOpportunity", back_populates="website", cascade="all, delete-orphan"
     )
-    articles = relationship("Article", back_populates="website", cascade="all, delete-orphan")
+    articles = relationship(
+        "Article", back_populates="website", cascade="all, delete-orphan"
+    )
     recommendations = relationship(
         "Recommendation", back_populates="website", cascade="all, delete-orphan"
     )
     tasks = relationship("Task", back_populates="website", cascade="all, delete-orphan")
-    reports = relationship("Report", back_populates="website", cascade="all, delete-orphan")
-    gsc_data = relationship("GSCData", back_populates="website", cascade="all, delete-orphan")
-    ga_data = relationship("GAData", back_populates="website", cascade="all, delete-orphan")
+    reports = relationship(
+        "Report", back_populates="website", cascade="all, delete-orphan"
+    )
+    gsc_data = relationship(
+        "GSCData", back_populates="website", cascade="all, delete-orphan"
+    )
+    ga_data = relationship(
+        "GAData", back_populates="website", cascade="all, delete-orphan"
+    )
     internal_links = relationship(
         "InternalLink", back_populates="website", cascade="all, delete-orphan"
     )
@@ -58,7 +68,9 @@ class Competitor(BaseModel):
 
     # Relationships
     website = relationship("Website", back_populates="competitors")
-    pages = relationship("CompetitorPage", back_populates="competitor", cascade="all, delete-orphan")
+    pages = relationship(
+        "CompetitorPage", back_populates="competitor", cascade="all, delete-orphan"
+    )
 
 
 class CompetitorPage(BaseModel):

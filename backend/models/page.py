@@ -1,4 +1,4 @@
-from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String, JSON
+from sqlalchemy import JSON, Boolean, Column, DateTime, ForeignKey, Integer, String
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
 
@@ -25,17 +25,28 @@ class Page(BaseModel):
     # Relationships
     website = relationship("Website", back_populates="pages")
     schema_markup = relationship(
-        "SchemaMarkup", back_populates="page", uselist=False, cascade="all, delete-orphan"
+        "SchemaMarkup",
+        back_populates="page",
+        uselist=False,
+        cascade="all, delete-orphan",
     )
-    backlinks = relationship("Backlink", back_populates="page", cascade="all, delete-orphan")
+    backlinks = relationship(
+        "Backlink", back_populates="page", cascade="all, delete-orphan"
+    )
     backlink_opportunities = relationship(
-        "BacklinkOpportunity", back_populates="target_page_suggestion", cascade="all, delete-orphan"
+        "BacklinkOpportunity",
+        back_populates="target_page_suggestion",
+        cascade="all, delete-orphan",
     )
     recommendations = relationship(
         "Recommendation", back_populates="page", cascade="all, delete-orphan"
     )
-    gsc_data = relationship("GSCData", back_populates="page", cascade="all, delete-orphan")
-    ga_data = relationship("GAData", back_populates="page", cascade="all, delete-orphan")
+    gsc_data = relationship(
+        "GSCData", back_populates="page", cascade="all, delete-orphan"
+    )
+    ga_data = relationship(
+        "GAData", back_populates="page", cascade="all, delete-orphan"
+    )
 
     # Source internal links (outgoing from this page)
     outgoing_internal_links = relationship(
@@ -86,7 +97,10 @@ class SchemaMarkup(BaseModel):
     __tablename__ = "schema_markups"
 
     page_id = Column(
-        ForeignKey("pages.id", ondelete="CASCADE"), nullable=False, unique=True, index=True
+        ForeignKey("pages.id", ondelete="CASCADE"),
+        nullable=False,
+        unique=True,
+        index=True,
     )
     schema_type = Column(String(100), nullable=False, index=True)
     json_data = Column(JSON().with_variant(JSONB(), "postgresql"), nullable=False)

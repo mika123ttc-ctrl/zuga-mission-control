@@ -46,4 +46,6 @@ class BacklinkOpportunity(BaseModel):
 
     # Relationships
     website = relationship("Website", back_populates="backlink_opportunities")
-    target_page_suggestion = relationship("Page", back_populates="backlink_opportunities")
+    target_page_suggestion = relationship(
+        "Page", back_populates="backlink_opportunities"
+    )
