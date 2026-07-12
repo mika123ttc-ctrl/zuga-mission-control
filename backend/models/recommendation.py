@@ -1,4 +1,5 @@
-from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import JSON, Column, DateTime, Float, ForeignKey, Integer, String, Text
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
 
 from backend.models.base import BaseModel
@@ -17,11 +18,29 @@ class Recommendation(BaseModel):
     )
     title = Column(String(255), nullable=False)
     description = Column(Text, nullable=False)
-    category = Column(String(50), nullable=False, index=True)
-    impact = Column(String(20), nullable=False)
-    roi_score = Column(Integer, default=0, nullable=False, index=True)
-    status = Column(String(20), default="PENDING", nullable=False, index=True)
+    category = Column(
+        String(50), nullable=False, index=True
+    )  # e.g. Content, Technical SEO, etc.
+    impact = Column(String(20), nullable=False)  # Keep legacy field or default
+    roi_score = Column(
+        Integer, default=0, nullable=False, index=True
+    )  # Used for Opportunity Score (0-100)
+    status = Column(
+        String(20), default="Todo", nullable=False, index=True
+    )  # Todo, In Progress, Done
     action_url = Column(String(512), nullable=True)
+
+    # Extended MVP fields
+    priority = Column(Integer, nullable=True, default=50)  # 1-100
+    estimated_impact = Column(Integer, nullable=True, default=50)  # 1-100
+    difficulty = Column(
+        String(20), nullable=True, default="Medium"
+    )  # Easy, Medium, Hard
+    confidence_score = Column(Float, nullable=True, default=0.8)  # 0.0 - 1.0
+    reason = Column(Text, nullable=True)
+    suggested_actions = Column(
+        JSON().with_variant(JSONB(), "postgresql"), nullable=True
+    )
 
     # Relationships
     website = relationship("Website", back_populates="recommendations")
