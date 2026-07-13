@@ -1,4 +1,4 @@
-from sqlalchemy import JSON, Boolean, Column, DateTime, ForeignKey, Integer, String
+from sqlalchemy import JSON, Boolean, Column, DateTime, ForeignKey, Integer, String, Float
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
 
@@ -21,6 +21,11 @@ class Page(BaseModel):
     word_count = Column(Integer, default=0, nullable=False)
     is_indexable = Column(Boolean, default=True, nullable=False)
     last_crawled_at = Column(DateTime, nullable=True)
+    canonical_url = Column(String(2048), nullable=True)
+    inlinks_count = Column(Integer, default=0, nullable=False)
+    outlinks_count = Column(Integer, default=0, nullable=False)
+    response_time = Column(Float, nullable=True)
+    last_modified = Column(String(255), nullable=True)
 
     # Relationships
     website = relationship("Website", back_populates="pages")
