@@ -7,6 +7,7 @@ from sqlalchemy import (
     ForeignKey,
     Integer,
     String,
+    Text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
@@ -27,6 +28,7 @@ class Page(BaseModel):
     meta_title = Column(String(512), nullable=True)
     meta_description = Column(String(1024), nullable=True)
     h1_header = Column(String(512), nullable=True)
+    h2_headers = Column(JSON().with_variant(JSONB(), "postgresql"), nullable=True)
     word_count = Column(Integer, default=0, nullable=False)
     is_indexable = Column(Boolean, default=True, nullable=False)
     last_crawled_at = Column(DateTime, nullable=True)
@@ -38,12 +40,16 @@ class Page(BaseModel):
 
     # Relationships
     website = relationship("Website", back_populates="pages")
-    schema_markup = relationship(
+    schema_markups = relationship(
         "SchemaMarkup",
         back_populates="page",
-        uselist=False,
         cascade="all, delete-orphan",
     )
+    # Maintain legacy alias / attribute for backward compatibility
+    @property
+    def schema_markup(self):
+        return self.schema_markups[0] if self.schema_markups else None
+
     backlinks = relationship(
         "Backlink", back_populates="page", cascade="all, delete-orphan"
     )
@@ -74,6 +80,20 @@ class Page(BaseModel):
         "InternalLink",
         foreign_keys="InternalLink.target_page_id",
         back_populates="target_page",
+        cascade="all, delete-orphan",
+    )
+
+    # Images on this page
+    images = relationship(
+        "PageImage",
+        back_populates="page",
+        cascade="all, delete-orphan",
+    )
+
+    # External links on this page
+    external_links = relationship(
+        "PageExternalLink",
+        back_populates="page",
         cascade="all, delete-orphan",
     )
 
@@ -113,11 +133,60 @@ class SchemaMarkup(BaseModel):
     page_id = Column(
         ForeignKey("pages.id", ondelete="CASCADE"),
         nullable=False,
-        unique=True,
         index=True,
     )
     schema_type = Column(String(100), nullable=False, index=True)
     json_data = Column(JSON().with_variant(JSONB(), "postgresql"), nullable=False)
 
     # Relationships
-    page = relationship("Page", back_populates="schema_markup")
+    page = relationship("Page", back_populates="schema_markups")
+
+
+class PageImage(BaseModel):
+    """Images found on a specific page during crawling."""
+
+    __tablename__ = "page_images"
+
+    page_id = Column(
+        ForeignKey("pages.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    url = Column(String(2048), nullable=False, index=True)
+    alt_text = Column(String(1024), nullable=True)
+
+    page = relationship("Page", back_populates="images")
+
+
+class PageExternalLink(BaseModel):
+    """External links found on crawled pages."""
+
+    __tablename__ = "page_external_links"
+
+    page_id = Column(
+        ForeignKey("pages.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    url = Column(String(2048), nullable=False, index=True)
+    anchor_text = Column(String(512), nullable=True)
+
+    page = relationship("Page", back_populates="external_links")
+
+
+class CrawlJob(BaseModel):
+    """Tracks asynchronous crawl execution state and progress."""
+
+    __tablename__ = "crawl_jobs"
+
+    website_id = Column(
+        ForeignKey("websites.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    status = Column(String(20), default="queued", nullable=False, index=True)  # queued, running, completed, failed, cancelled
+    pages_crawled = Column(Integer, default=0, nullable=False)
+    pages_remaining = Column(Integer, default=0, nullable=False)
+    percentage = Column(Float, default=0.0, nullable=False)
+    estimated_remaining_seconds = Column(Float, default=0.0, nullable=False)
+    started_at = Column(DateTime, nullable=True)
+    completed_at = Column(DateTime, nullable=True)
+    error_message = Column(Text, nullable=True)
+    warning_message = Column(Text, nullable=True)
+
+    # Relationship back to Website (not strictly required to change Website class, but we can access it)
+    website = relationship("Website")

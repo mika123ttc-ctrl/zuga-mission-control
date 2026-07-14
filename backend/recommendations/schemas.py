@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, Field
 
@@ -49,6 +49,12 @@ class RecommendationOutput(BaseModel):
     page_id: Optional[int] = None
     roi_score: int  # Opportunity score (0-100)
 
+    # Extended fields
+    why_it_matters: Optional[str] = None
+    expected_seo_outcome: Optional[str] = None
+    expected_business_outcome: Optional[str] = None
+    supporting_data: Optional[Dict[str, Any]] = None
+
 
 class RecommendationDB(BaseModel):
     """Schema representing a persisted recommendation record in the database."""
@@ -70,6 +76,12 @@ class RecommendationDB(BaseModel):
     action_url: Optional[str] = None
     created_at: datetime
     updated_at: datetime
+
+    # Extended fields
+    why_it_matters: Optional[str] = None
+    expected_seo_outcome: Optional[str] = None
+    expected_business_outcome: Optional[str] = None
+    supporting_data: Optional[Dict[str, Any]] = None
 
     model_config = {"from_attributes": True}
 

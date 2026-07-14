@@ -1,7 +1,14 @@
 from backend.models.backlink import Backlink, BacklinkOpportunity
 from backend.models.base import BaseModel
 from backend.models.keyword import Keyword, KeywordCluster, SERPRanking, WebsiteKeyword
-from backend.models.page import InternalLink, Page, SchemaMarkup
+from backend.models.page import (
+    CrawlJob,
+    InternalLink,
+    Page,
+    PageExternalLink,
+    PageImage,
+    SchemaMarkup,
+)
 from backend.models.recommendation import Article, Recommendation, Task
 from backend.models.search_console import GAData, GSCData, Report
 from backend.models.website import Competitor, CompetitorPage, Website
@@ -22,6 +29,9 @@ __all__ = [
     "Page",
     "InternalLink",
     "SchemaMarkup",
+    "PageImage",
+    "PageExternalLink",
+    "CrawlJob",
     "Backlink",
     "BacklinkOpportunity",
     "Recommendation",

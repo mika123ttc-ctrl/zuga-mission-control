@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from backend.models.recommendation import Recommendation
 from backend.recommendations.rules.base import BaseRule
 from backend.recommendations.rules.cannibalization import CannibalizationRule
+from backend.recommendations.rules.crawl_issues import CrawlIssuesRule
 from backend.recommendations.rules.duplicate_metadata import DuplicateMetadataRule
 from backend.recommendations.rules.internal_links import InternalLinksRule
 from backend.recommendations.rules.keyword_opportunities import KeywordOpportunitiesRule
@@ -29,7 +30,7 @@ class RecommendationEngine:
         self.rules.append(rule)
 
     def _register_default_rules(self) -> None:
-        """Registers the 9 core MVP decoupled rules."""
+        """Registers the 10 core MVP decoupled rules."""
         self.register_rule(KeywordOpportunitiesRule(weights=self.weights))
         self.register_rule(LowCTRRule(weights=self.weights))
         self.register_rule(ThinContentRule(weights=self.weights))
@@ -39,6 +40,7 @@ class RecommendationEngine:
         self.register_rule(OutdatedContentRule(weights=self.weights))
         self.register_rule(CannibalizationRule(weights=self.weights))
         self.register_rule(TechnicalSEORule(weights=self.weights))
+        self.register_rule(CrawlIssuesRule(weights=self.weights))
 
     def generate_recommendations(
         self, session: Session, website_id: int, persist: bool = True
@@ -89,6 +91,10 @@ class RecommendationEngine:
                     confidence_score=rec.confidence_score,
                     reason=rec.reason,
                     suggested_actions=rec.suggested_actions,
+                    why_it_matters=rec.why_it_matters,
+                    expected_seo_outcome=rec.expected_seo_outcome,
+                    expected_business_outcome=rec.expected_business_outcome,
+                    supporting_data=rec.supporting_data,
                 )
                 session.add(db_rec)
 
