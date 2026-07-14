@@ -1,5 +1,7 @@
 from typing import List
+
 from sqlalchemy.orm import Session
+
 from backend.models.page import Page
 from backend.recommendations.rules.base import BaseRule
 from backend.recommendations.schemas import RecommendationOutput
@@ -22,7 +24,7 @@ class InternalLinksRule(BaseRule):
         pages = (
             session.query(Page)
             .filter(Page.website_id == website_id)
-            .filter(Page.is_indexable == True)
+            .filter(Page.is_indexable)
             .filter(Page.status_code == 200)
             .filter(Page.inlinks_count < self.threshold)
             .all()
@@ -37,7 +39,7 @@ class InternalLinksRule(BaseRule):
                 impact_rating=impact_level,
                 effort_rating=effort_level,
                 confidence_percent=confidence,
-                business_value_rating="Medium"
+                business_value_rating="Medium",
             )
 
             title = f"Guide search engine crawlers to isolated page: {p.url}"
@@ -55,17 +57,13 @@ class InternalLinksRule(BaseRule):
                 f"nullifying the effort you put into writing it.\n\n"
                 f"How do I fix it? Link to this page contextually from other highly popular posts or class landing pages."
             )
-            expected_seo_outcome = (
-                f"Improved site crawl efficiency, faster indexing of page updates, and a boost in page-specific search authority."
-            )
-            expected_business_outcome = (
-                f"Seamless navigation pathways, helping potential fitness students easily discover your specialized guides and class sign-ups."
-            )
+            expected_seo_outcome = "Improved site crawl efficiency, faster indexing of page updates, and a boost in page-specific search authority."
+            expected_business_outcome = "Seamless navigation pathways, helping potential fitness students easily discover your specialized guides and class sign-ups."
 
             suggested_actions = [
                 "Identify 2-3 popular, high-traffic articles on your site that cover related fitness or yoga topics.",
                 "Insert natural, contextual links in those articles pointing directly to this page.",
-                "Use descriptive, keyword-rich anchor text for the link (e.g. 'certified yoga training program') rather than generic words like 'click here'."
+                "Use descriptive, keyword-rich anchor text for the link (e.g. 'certified yoga training program') rather than generic words like 'click here'.",
             ]
 
             recommendations.append(
@@ -84,7 +82,11 @@ class InternalLinksRule(BaseRule):
                     why_it_matters=why_it_matters,
                     expected_seo_outcome=expected_seo_outcome,
                     expected_business_outcome=expected_business_outcome,
-                    supporting_data={"url": p.url, "inlinks": p.inlinks_count, "threshold": self.threshold}
+                    supporting_data={
+                        "url": p.url,
+                        "inlinks": p.inlinks_count,
+                        "threshold": self.threshold,
+                    },
                 )
             )
 

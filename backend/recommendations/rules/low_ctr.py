@@ -1,5 +1,7 @@
 from typing import List
+
 from sqlalchemy.orm import Session
+
 from backend.models.keyword import Keyword, WebsiteKeyword
 from backend.models.page import Page
 from backend.recommendations.rules.base import BaseRule
@@ -52,12 +54,11 @@ class LowCTRRule(BaseRule):
                     impact_rating=impact_level,
                     effort_rating=effort_level,
                     confidence_percent=confidence,
-                    business_value_rating="Medium"
+                    business_value_rating="Medium",
                 )
 
                 # Try to associate page
                 page_id = None
-                page_url = None
                 keyword_slug = k.keyword.lower().replace(" ", "-")
                 page_query = (
                     session.query(Page)
@@ -67,7 +68,6 @@ class LowCTRRule(BaseRule):
                 )
                 if page_query:
                     page_id = page_query.id
-                    page_url = page_query.url
 
                 title = f"Entice more organic clicks for '{k.keyword}' by rewriting title and meta description"
                 description = (
@@ -85,9 +85,7 @@ class LowCTRRule(BaseRule):
                     f"How do I fix it? Rewrite the meta title tag and description to make the listing highly engaging, benefit-driven, "
                     f"and include a clear invitation to click."
                 )
-                expected_seo_outcome = (
-                    f"Organic click-through rate improvement of +1.5% to +5.0%, preserving high ranking positions."
-                )
+                expected_seo_outcome = "Organic click-through rate improvement of +1.5% to +5.0%, preserving high ranking positions."
                 expected_business_outcome = (
                     f"Estimated monthly increase of {int(wk.impressions * 0.03)} additional organic visitors "
                     f"to your service guides without needing to change your search engine position, maximizing search value."
@@ -96,7 +94,7 @@ class LowCTRRule(BaseRule):
                 suggested_actions = [
                     f"Write an action-oriented title under 60 characters incorporating the phrase '{k.keyword}' and a power benefit (e.g., 'Certified', 'Fast Results').",
                     "Draft an enticing meta description under 160 characters describing exactly what the reader will learn, plus a clear call-to-action.",
-                    "Audit competitor titles in search results and make your value proposition stand out."
+                    "Audit competitor titles in search results and make your value proposition stand out.",
                 ]
 
                 recommendations.append(
@@ -115,7 +113,13 @@ class LowCTRRule(BaseRule):
                         why_it_matters=why_it_matters,
                         expected_seo_outcome=expected_seo_outcome,
                         expected_business_outcome=expected_business_outcome,
-                        supporting_data={"keyword": k.keyword, "ranking": wk.ranking, "ctr": wk.ctr, "expected_ctr": expected_ctr, "impressions": wk.impressions}
+                        supporting_data={
+                            "keyword": k.keyword,
+                            "ranking": wk.ranking,
+                            "ctr": wk.ctr,
+                            "expected_ctr": expected_ctr,
+                            "impressions": wk.impressions,
+                        },
                     )
                 )
 

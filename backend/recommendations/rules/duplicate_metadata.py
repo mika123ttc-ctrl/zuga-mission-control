@@ -1,6 +1,8 @@
 from collections import defaultdict
 from typing import List
+
 from sqlalchemy.orm import Session
+
 from backend.models.page import Page
 from backend.recommendations.rules.base import BaseRule
 from backend.recommendations.schemas import RecommendationOutput
@@ -19,7 +21,7 @@ class DuplicateMetadataRule(BaseRule):
         pages = (
             session.query(Page)
             .filter(Page.website_id == website_id)
-            .filter(Page.is_indexable == True)
+            .filter(Page.is_indexable)
             .filter(Page.status_code == 200)
             .all()
         )
@@ -48,7 +50,7 @@ class DuplicateMetadataRule(BaseRule):
                     impact_rating=impact_level,
                     effort_rating=effort_level,
                     confidence_percent=confidence,
-                    business_value_rating="Medium"
+                    business_value_rating="Medium",
                 )
 
                 title_rec = f"Differentiate duplicate search titles: '{title_str}'"
@@ -78,14 +80,14 @@ class DuplicateMetadataRule(BaseRule):
                         suggested_actions=[
                             "Designate one page as the primary authority to keep this title.",
                             "Rewrite titles on other pages to clearly emphasize their unique subtopic or category.",
-                            "If pages are accidental clones, consider canonicalizing or setting up a 301 redirect."
+                            "If pages are accidental clones, consider canonicalizing or setting up a 301 redirect.",
                         ],
                         page_id=plist[0].id,
                         roi_score=roi_score,
                         why_it_matters=why_it_matters,
                         expected_seo_outcome="Eliminated self-competition, leading to clear indexing signals for both pages.",
                         expected_business_outcome="More targeted traffic arriving at pages matching their specific intent.",
-                        supporting_data={"title": title_str, "affected_urls": urls}
+                        supporting_data={"title": title_str, "affected_urls": urls},
                     )
                 )
 
@@ -101,7 +103,7 @@ class DuplicateMetadataRule(BaseRule):
                     impact_rating=impact_level,
                     effort_rating=effort_level,
                     confidence_percent=confidence,
-                    business_value_rating="Low"
+                    business_value_rating="Low",
                 )
 
                 recommendations.append(
@@ -119,7 +121,7 @@ class DuplicateMetadataRule(BaseRule):
                         reason=f"Found {len(plist)} pages with identical meta descriptions.",
                         suggested_actions=[
                             "Customize the search description for each page to match its distinct topic.",
-                            "Include distinct, persuasive value hooks customized for each page."
+                            "Include distinct, persuasive value hooks customized for each page.",
                         ],
                         page_id=plist[0].id,
                         roi_score=roi_score,
@@ -133,7 +135,10 @@ class DuplicateMetadataRule(BaseRule):
                         ),
                         expected_seo_outcome="Unique, inviting organic search result presentation.",
                         expected_business_outcome="Higher user click rates directly onto your class guides.",
-                        supporting_data={"meta_description": desc_str, "affected_urls": urls}
+                        supporting_data={
+                            "meta_description": desc_str,
+                            "affected_urls": urls,
+                        },
                     )
                 )
 
@@ -149,7 +154,7 @@ class DuplicateMetadataRule(BaseRule):
                     impact_rating=impact_level,
                     effort_rating=effort_level,
                     confidence_percent=confidence,
-                    business_value_rating="Medium"
+                    business_value_rating="Medium",
                 )
 
                 recommendations.append(
@@ -167,7 +172,7 @@ class DuplicateMetadataRule(BaseRule):
                         reason=f"Found {len(plist)} pages with duplicate H1 headings.",
                         suggested_actions=[
                             "Differentiate the main H1 heading of each page to fit its exact focus.",
-                            "Incorporate specific primary keywords into each headline to maximize relevance."
+                            "Incorporate specific primary keywords into each headline to maximize relevance.",
                         ],
                         page_id=plist[0].id,
                         roi_score=roi_score,
@@ -179,7 +184,7 @@ class DuplicateMetadataRule(BaseRule):
                         ),
                         expected_seo_outcome="Clear topical differentiation across all of your key pages.",
                         expected_business_outcome="Better relevance matching, keeping fitness readers on-page longer.",
-                        supporting_data={"h1": h1_str, "affected_urls": urls}
+                        supporting_data={"h1": h1_str, "affected_urls": urls},
                     )
                 )
 

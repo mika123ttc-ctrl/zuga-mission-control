@@ -1,6 +1,8 @@
 from datetime import datetime, timedelta
 from typing import List, Optional
+
 from sqlalchemy.orm import Session
+
 from backend.models.page import Page
 from backend.recommendations.rules.base import BaseRule
 from backend.recommendations.schemas import RecommendationOutput
@@ -19,7 +21,14 @@ class OutdatedContentRule(BaseRule):
         # Try YYYY-MM-DD
         for fmt in ["%Y-%m-%d", "%d/%m/%Y", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M:%S"]:
             try:
-                return datetime.strptime(modified_str.strip()[:10] if len(fmt) == 10 else modified_str.strip(), fmt)
+                return datetime.strptime(
+                    (
+                        modified_str.strip()[:10]
+                        if len(fmt) == 10
+                        else modified_str.strip()
+                    ),
+                    fmt,
+                )
             except ValueError:
                 continue
         return None
@@ -30,7 +39,7 @@ class OutdatedContentRule(BaseRule):
         pages = (
             session.query(Page)
             .filter(Page.website_id == website_id)
-            .filter(Page.last_modified != None)
+            .filter(Page.last_modified.isnot(None))
             .all()
         )
 
@@ -50,10 +59,12 @@ class OutdatedContentRule(BaseRule):
                     impact_rating=impact_level,
                     effort_rating=effort_level,
                     confidence_percent=confidence,
-                    business_value_rating="Medium"
+                    business_value_rating="Medium",
                 )
 
-                title = f"Refresh outdated content on {p.url} to regain search authority"
+                title = (
+                    f"Refresh outdated content on {p.url} to regain search authority"
+                )
                 description = (
                     f"This page has not been updated in over 12 months (last modified: {p.last_modified}). "
                     f"Search engines and users heavily favor fresh, up-to-date fitness and health material."
@@ -67,17 +78,13 @@ class OutdatedContentRule(BaseRule):
                     f"sites release newer, updated content.\n\n"
                     f"How do I fix it? Review the text, update statistics, add new class times or guides, and request re-indexing."
                 )
-                expected_seo_outcome = (
-                    "Triggered re-crawl, freshness rank boost, and protection against search ranking degradation."
-                )
-                expected_business_outcome = (
-                    "Higher conversions and reading engagement by presenting up-to-date training options and active forms."
-                )
+                expected_seo_outcome = "Triggered re-crawl, freshness rank boost, and protection against search ranking degradation."
+                expected_business_outcome = "Higher conversions and reading engagement by presenting up-to-date training options and active forms."
 
                 suggested_actions = [
                     "Update outdated references, class details, or year mentions in the article.",
                     "Enrich the page copy with fresh statistics, new exercises, or modern corporate fitness tips.",
-                    "Update the publication date and submit the URL for re-crawl in Google Search Console."
+                    "Update the publication date and submit the URL for re-crawl in Google Search Console.",
                 ]
 
                 recommendations.append(
@@ -96,7 +103,10 @@ class OutdatedContentRule(BaseRule):
                         why_it_matters=why_it_matters,
                         expected_seo_outcome=expected_seo_outcome,
                         expected_business_outcome=expected_business_outcome,
-                        supporting_data={"url": p.url, "last_modified": p.last_modified}
+                        supporting_data={
+                            "url": p.url,
+                            "last_modified": p.last_modified,
+                        },
                     )
                 )
 

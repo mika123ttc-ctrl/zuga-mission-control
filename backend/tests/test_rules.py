@@ -5,19 +5,19 @@ from sqlalchemy.pool import StaticPool
 
 import backend.database.metadata  # noqa: F401
 from backend.database.session import Base
+from backend.models.keyword import Keyword, SERPRanking, WebsiteKeyword
 from backend.models.page import Page
-from backend.models.keyword import Keyword, WebsiteKeyword, SERPRanking
 from backend.models.website import Website
 from backend.models.workspace import Workspace
-from backend.recommendations.rules.keyword_opportunities import KeywordOpportunitiesRule
-from backend.recommendations.rules.low_ctr import LowCTRRule
-from backend.recommendations.rules.thin_content import ThinContentRule
-from backend.recommendations.rules.missing_metadata import MissingMetadataRule
+from backend.recommendations.rules.cannibalization import CannibalizationRule
 from backend.recommendations.rules.duplicate_metadata import DuplicateMetadataRule
 from backend.recommendations.rules.internal_links import InternalLinksRule
+from backend.recommendations.rules.keyword_opportunities import KeywordOpportunitiesRule
+from backend.recommendations.rules.low_ctr import LowCTRRule
+from backend.recommendations.rules.missing_metadata import MissingMetadataRule
 from backend.recommendations.rules.outdated_content import OutdatedContentRule
-from backend.recommendations.rules.cannibalization import CannibalizationRule
 from backend.recommendations.rules.technical_seo import TechnicalSEORule
+from backend.recommendations.rules.thin_content import ThinContentRule
 
 TEST_DB_URL = "sqlite:///:memory:"
 engine = create_engine(
@@ -59,7 +59,9 @@ def test_keyword_opportunities_rule(db):
     db.add(kw)
     db.commit()
 
-    wk = WebsiteKeyword(website_id=1, keyword_id=1, ranking=12, impressions=500, clicks=10, ctr=2.0)
+    wk = WebsiteKeyword(
+        website_id=1, keyword_id=1, ranking=12, impressions=500, clicks=10, ctr=2.0
+    )
     db.add(wk)
     db.commit()
 
@@ -77,7 +79,9 @@ def test_low_ctr_rule(db):
     db.add(kw)
     db.commit()
 
-    wk = WebsiteKeyword(website_id=1, keyword_id=2, ranking=3, impressions=200, clicks=3, ctr=1.5)
+    wk = WebsiteKeyword(
+        website_id=1, keyword_id=2, ranking=3, impressions=200, clicks=3, ctr=1.5
+    )
     db.add(wk)
     db.commit()
 
@@ -90,7 +94,13 @@ def test_low_ctr_rule(db):
 
 def test_thin_content_rule(db):
     # Page with 150 words
-    page = Page(website_id=1, url="https://zuga.com/thin", word_count=150, is_indexable=True, status_code=200)
+    page = Page(
+        website_id=1,
+        url="https://zuga.com/thin",
+        word_count=150,
+        is_indexable=True,
+        status_code=200,
+    )
     db.add(page)
     db.commit()
 
@@ -102,7 +112,15 @@ def test_thin_content_rule(db):
 
 def test_missing_metadata_rule(db):
     # Page missing title and H1
-    page = Page(website_id=1, url="https://zuga.com/missing", meta_title="", meta_description="Desc", h1_header="", is_indexable=True, status_code=200)
+    page = Page(
+        website_id=1,
+        url="https://zuga.com/missing",
+        meta_title="",
+        meta_description="Desc",
+        h1_header="",
+        is_indexable=True,
+        status_code=200,
+    )
     db.add(page)
     db.commit()
 
@@ -114,8 +132,20 @@ def test_missing_metadata_rule(db):
 
 def test_duplicate_metadata_rule(db):
     # Two pages with identical titles
-    page1 = Page(website_id=1, url="https://zuga.com/p1", meta_title="Same Title", is_indexable=True, status_code=200)
-    page2 = Page(website_id=1, url="https://zuga.com/p2", meta_title="Same Title", is_indexable=True, status_code=200)
+    page1 = Page(
+        website_id=1,
+        url="https://zuga.com/p1",
+        meta_title="Same Title",
+        is_indexable=True,
+        status_code=200,
+    )
+    page2 = Page(
+        website_id=1,
+        url="https://zuga.com/p2",
+        meta_title="Same Title",
+        is_indexable=True,
+        status_code=200,
+    )
     db.add_all([page1, page2])
     db.commit()
 
@@ -127,7 +157,13 @@ def test_duplicate_metadata_rule(db):
 
 def test_internal_links_rule(db):
     # Page with 1 incoming link (threshold 3)
-    page = Page(website_id=1, url="https://zuga.com/low", inlinks_count=1, is_indexable=True, status_code=200)
+    page = Page(
+        website_id=1,
+        url="https://zuga.com/low",
+        inlinks_count=1,
+        is_indexable=True,
+        status_code=200,
+    )
     db.add(page)
     db.commit()
 
@@ -139,7 +175,13 @@ def test_internal_links_rule(db):
 
 def test_outdated_content_rule(db):
     # Page with last_modified older than 12 months
-    page = Page(website_id=1, url="https://zuga.com/old", last_modified="2024-01-01", is_indexable=True, status_code=200)
+    page = Page(
+        website_id=1,
+        url="https://zuga.com/old",
+        last_modified="2024-01-01",
+        is_indexable=True,
+        status_code=200,
+    )
     db.add(page)
     db.commit()
 
@@ -151,13 +193,26 @@ def test_outdated_content_rule(db):
 
 def test_cannibalization_rule(db):
     import datetime
+
     # Keyword ranking on two different URLs
     kw = Keyword(id=3, keyword="shared query")
     db.add(kw)
     db.commit()
 
-    serp1 = SERPRanking(website_id=1, keyword_id=3, url="https://zuga.com/a", rank=5, recorded_at=datetime.datetime.utcnow())
-    serp2 = SERPRanking(website_id=1, keyword_id=3, url="https://zuga.com/b", rank=8, recorded_at=datetime.datetime.utcnow())
+    serp1 = SERPRanking(
+        website_id=1,
+        keyword_id=3,
+        url="https://zuga.com/a",
+        rank=5,
+        recorded_at=datetime.datetime.utcnow(),
+    )
+    serp2 = SERPRanking(
+        website_id=1,
+        keyword_id=3,
+        url="https://zuga.com/b",
+        rank=8,
+        recorded_at=datetime.datetime.utcnow(),
+    )
     db.add_all([serp1, serp2])
     db.commit()
 
@@ -171,7 +226,13 @@ def test_technical_seo_rule(db):
     # Page returning 404
     page1 = Page(website_id=1, url="https://zuga.com/404", status_code=404)
     # Page indexable but missing canonical
-    page2 = Page(website_id=1, url="https://zuga.com/nocan", is_indexable=True, status_code=200, canonical_url="")
+    page2 = Page(
+        website_id=1,
+        url="https://zuga.com/nocan",
+        is_indexable=True,
+        status_code=200,
+        canonical_url="",
+    )
     db.add_all([page1, page2])
     db.commit()
 

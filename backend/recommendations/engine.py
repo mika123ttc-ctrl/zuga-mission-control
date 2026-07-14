@@ -3,62 +3,62 @@ from typing import List, Optional
 from sqlalchemy.orm import Session
 
 from backend.models.recommendation import Recommendation
-from backend.recommendations.analyzers.backlinks import BacklinkAnalyzer
-from backend.recommendations.analyzers.base import BaseAnalyzer
-from backend.recommendations.analyzers.competitor_gap import CompetitorGapAnalyzer
-from backend.recommendations.analyzers.content import ContentAnalyzer
-from backend.recommendations.analyzers.ctr_optimization import CTROptimizationAnalyzer
-from backend.recommendations.analyzers.internal_links import InternalLinkAnalyzer
-from backend.recommendations.analyzers.keyword_optimization import (
-    KeywordOptimizationAnalyzer,
-)
-from backend.recommendations.analyzers.schema import SchemaAnalyzer
-from backend.recommendations.analyzers.technical_seo import TechnicalSEOAnalyzer
+from backend.recommendations.rules.base import BaseRule
+from backend.recommendations.rules.cannibalization import CannibalizationRule
+from backend.recommendations.rules.duplicate_metadata import DuplicateMetadataRule
+from backend.recommendations.rules.internal_links import InternalLinksRule
+from backend.recommendations.rules.keyword_opportunities import KeywordOpportunitiesRule
+from backend.recommendations.rules.low_ctr import LowCTRRule
+from backend.recommendations.rules.missing_metadata import MissingMetadataRule
+from backend.recommendations.rules.outdated_content import OutdatedContentRule
+from backend.recommendations.rules.technical_seo import TechnicalSEORule
+from backend.recommendations.rules.thin_content import ThinContentRule
 from backend.recommendations.schemas import RecommendationOutput, ScoringWeights
 
 
 class RecommendationEngine:
-    """Core orchestrator engine that executes modular analyzers."""
+    """Core orchestrator engine that executes modular independent rules."""
 
     def __init__(self, weights: Optional[ScoringWeights] = None):
         self.weights = weights or ScoringWeights()
-        self.analyzers: List[BaseAnalyzer] = []
-        self._register_default_analyzers()
+        self.rules: List[BaseRule] = []
+        self._register_default_rules()
 
-    def register_analyzer(self, analyzer: BaseAnalyzer) -> None:
-        """Allows dynamic registration of new analytical categories or rules."""
-        self.analyzers.append(analyzer)
+    def register_rule(self, rule: BaseRule) -> None:
+        """Allows dynamic registration of new independent recommendation rules."""
+        self.rules.append(rule)
 
-    def _register_default_analyzers(self) -> None:
-        """Registers the 8 core MVP rule-based analyzers."""
-        self.register_analyzer(ContentAnalyzer(self.weights))
-        self.register_analyzer(TechnicalSEOAnalyzer(self.weights))
-        self.register_analyzer(InternalLinkAnalyzer(self.weights))
-        self.register_analyzer(KeywordOptimizationAnalyzer(self.weights))
-        self.register_analyzer(CTROptimizationAnalyzer(self.weights))
-        self.register_analyzer(SchemaAnalyzer(self.weights))
-        self.register_analyzer(BacklinkAnalyzer(self.weights))
-        self.register_analyzer(CompetitorGapAnalyzer(self.weights))
+    def _register_default_rules(self) -> None:
+        """Registers the 9 core MVP decoupled rules."""
+        self.register_rule(KeywordOpportunitiesRule(weights=self.weights))
+        self.register_rule(LowCTRRule(weights=self.weights))
+        self.register_rule(ThinContentRule(weights=self.weights))
+        self.register_rule(MissingMetadataRule(weights=self.weights))
+        self.register_rule(DuplicateMetadataRule(weights=self.weights))
+        self.register_rule(InternalLinksRule(weights=self.weights))
+        self.register_rule(OutdatedContentRule(weights=self.weights))
+        self.register_rule(CannibalizationRule(weights=self.weights))
+        self.register_rule(TechnicalSEORule(weights=self.weights))
 
     def generate_recommendations(
         self, session: Session, website_id: int, persist: bool = True
     ) -> List[RecommendationOutput]:
         """
-        Executes all registered analyzers, aggregates, sorts by opportunity score,
+        Executes all registered rules, aggregates, sorts by opportunity score,
         and optionally persists them to the database.
         """
         all_recommendations: List[RecommendationOutput] = []
 
-        for analyzer in self.analyzers:
+        for rule in self.rules:
             try:
-                results = analyzer.analyze(session, website_id)
+                results = rule.run(session, website_id)
                 all_recommendations.extend(results)
             except Exception as e:
                 # Log error and continue to ensure engine resilience
                 import logging
 
                 logging.getLogger(__name__).error(
-                    f"Error in analyzer {analyzer.__class__.__name__}: {str(e)}",
+                    f"Error in rule {rule.__class__.__name__}: {str(e)}",
                     exc_info=True,
                 )
 

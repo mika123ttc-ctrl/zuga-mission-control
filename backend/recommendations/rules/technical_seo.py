@@ -1,5 +1,7 @@
 from typing import List
+
 from sqlalchemy.orm import Session
+
 from backend.models.page import Page
 from backend.recommendations.rules.base import BaseRule
 from backend.recommendations.schemas import RecommendationOutput
@@ -20,7 +22,6 @@ class TechnicalSEORule(BaseRule):
             # Detect 4XX / 5XX Errors
             if p.status_code and p.status_code >= 400:
                 is_5xx = p.status_code >= 500
-                err_type = "Server Connection Error" if is_5xx else "Broken / Not Found Page"
                 impact_level = "Very High" if is_5xx else "High"
                 effort_level = "Easy"
                 confidence = 95.0
@@ -29,7 +30,7 @@ class TechnicalSEORule(BaseRule):
                     impact_rating=impact_level,
                     effort_rating=effort_level,
                     confidence_percent=confidence,
-                    business_value_rating="High"
+                    business_value_rating="High",
                 )
 
                 title = f"Repair broken page ({p.status_code}) on {p.url}"
@@ -60,14 +61,14 @@ class TechnicalSEORule(BaseRule):
                         reason=f"Page returned a broken HTTP status code ({p.status_code}).",
                         suggested_actions=[
                             "Check if the page has been moved or renamed.",
-                            "Restore the page text if it was deleted, or set up a 301 redirect to a relevant live category page."
+                            "Restore the page text if it was deleted, or set up a 301 redirect to a relevant live category page.",
                         ],
                         page_id=p.id,
                         roi_score=roi_score,
                         why_it_matters=why_it_matters,
                         expected_seo_outcome=expected_seo_outcome,
                         expected_business_outcome=expected_business_outcome,
-                        supporting_data={"url": p.url, "status_code": p.status_code}
+                        supporting_data={"url": p.url, "status_code": p.status_code},
                     )
                 )
 
@@ -81,7 +82,7 @@ class TechnicalSEORule(BaseRule):
                     impact_rating=impact_level,
                     effort_rating=effort_level,
                     confidence_percent=confidence,
-                    business_value_rating="Medium"
+                    business_value_rating="Medium",
                 )
 
                 title = f"Point internal links directly to destination instead of redirect on {p.url}"
@@ -103,7 +104,7 @@ class TechnicalSEORule(BaseRule):
                         reason=f"Page returned a redirect HTTP status code ({p.status_code}).",
                         suggested_actions=[
                             "Verify that the destination URL is correct and active.",
-                            "Update any internal links pointing to this page to point directly to the destination URL instead."
+                            "Update any internal links pointing to this page to point directly to the destination URL instead.",
                         ],
                         page_id=p.id,
                         roi_score=roi_score,
@@ -116,12 +117,14 @@ class TechnicalSEORule(BaseRule):
                         ),
                         expected_seo_outcome="Lower loading latency and consolidated search authority flow.",
                         expected_business_outcome="Frictionless page navigation, keeping fitness readers engaged.",
-                        supporting_data={"url": p.url, "status_code": p.status_code}
+                        supporting_data={"url": p.url, "status_code": p.status_code},
                     )
                 )
 
             # Detect Missing Canonical URL on Indexable Page
-            elif p.is_indexable and (not p.canonical_url or not p.canonical_url.strip()):
+            elif p.is_indexable and (
+                not p.canonical_url or not p.canonical_url.strip()
+            ):
                 impact_level = "High"
                 effort_level = "Easy"
                 confidence = 90.0
@@ -130,14 +133,14 @@ class TechnicalSEORule(BaseRule):
                     impact_rating=impact_level,
                     effort_rating=effort_level,
                     confidence_percent=confidence,
-                    business_value_rating="High"
+                    business_value_rating="High",
                 )
 
                 title = f"Secure authority on indexable page with missing canonical tag: {p.url}"
                 description = (
-                    f"This page is indexable but is missing a canonical URL declaration tag. "
-                    f"Without this tag, Google may struggle to determine the main version of your page, "
-                    f"leading to duplicate content issues."
+                    "This page is indexable but is missing a canonical URL declaration tag. "
+                    "Without this tag, Google may struggle to determine the main version of your page, "
+                    "leading to duplicate content issues."
                 )
 
                 recommendations.append(
@@ -152,7 +155,7 @@ class TechnicalSEORule(BaseRule):
                         reason="Page is indexable but lacks a self-referential or designated canonical tag.",
                         suggested_actions=[
                             "Inject a canonical link element inside the head section of the page HTML.",
-                            f"Point the canonical URL directly back to itself: '{p.url}'."
+                            f"Point the canonical URL directly back to itself: '{p.url}'.",
                         ],
                         page_id=p.id,
                         roi_score=roi_score,
@@ -166,7 +169,7 @@ class TechnicalSEORule(BaseRule):
                         ),
                         expected_seo_outcome="Unambiguous search indexing signals and consolidated search authority.",
                         expected_business_outcome="Higher visibility and ranking stability for this high-intent page.",
-                        supporting_data={"url": p.url}
+                        supporting_data={"url": p.url},
                     )
                 )
 
