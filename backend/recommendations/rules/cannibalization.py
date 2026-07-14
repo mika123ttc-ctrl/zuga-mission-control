@@ -1,10 +1,11 @@
-from collections import defaultdict
 from typing import List
+
 from sqlalchemy import func
 from sqlalchemy.orm import Session
+
 from backend.models.keyword import Keyword, SERPRanking
-from backend.models.search_console import GSCData
 from backend.models.page import Page
+from backend.models.search_console import GSCData
 from backend.recommendations.rules.base import BaseRule
 from backend.recommendations.schemas import RecommendationOutput
 
@@ -22,7 +23,7 @@ class CannibalizationRule(BaseRule):
         cannibalized_serp = (
             session.query(
                 SERPRanking.keyword_id,
-                func.count(func.distinct(SERPRanking.url)).label("url_count")
+                func.count(func.distinct(SERPRanking.url)).label("url_count"),
             )
             .filter(SERPRanking.website_id == website_id)
             .group_by(SERPRanking.keyword_id)
@@ -56,10 +57,12 @@ class CannibalizationRule(BaseRule):
                 impact_rating=impact_level,
                 effort_rating=effort_level,
                 confidence_percent=confidence,
-                business_value_rating="High"
+                business_value_rating="High",
             )
 
-            title = f"Consolidate pages competing for the same user search '{k.keyword}'"
+            title = (
+                f"Consolidate pages competing for the same user search '{k.keyword}'"
+            )
             description = (
                 f"Multiple pages on your site ({', '.join(url_list[:3])}) are competing against "
                 f"each other for the exact same search query '{k.keyword}'. This splits your organic authority "
@@ -73,17 +76,13 @@ class CannibalizationRule(BaseRule):
                 f"How do I fix it? Designate one high-authority page as your main 'master' target, merge the best content onto it, "
                 f"and redirect or canonicalize the secondary pages."
             )
-            expected_seo_outcome = (
-                "Consolidation of search signals onto a single master page, unlocking substantial first-page ranking gains."
-            )
-            expected_business_outcome = (
-                "Concentrated traffic flow landing directly on your highest-converting program page, driving more course registrations."
-            )
+            expected_seo_outcome = "Consolidation of search signals onto a single master page, unlocking substantial first-page ranking gains."
+            expected_business_outcome = "Concentrated traffic flow landing directly on your highest-converting program page, driving more course registrations."
 
             suggested_actions = [
                 "Select one primary 'master' page as the main target for this keyword.",
                 "Consolidate any helpful information or unique insights from other competing pages onto the master page.",
-                "Set up 301 redirects or canonical tags pointing to the master page if they are clone pages."
+                "Set up 301 redirects or canonical tags pointing to the master page if they are clone pages.",
             ]
 
             recommendations.append(
@@ -102,7 +101,7 @@ class CannibalizationRule(BaseRule):
                     why_it_matters=why_it_matters,
                     expected_seo_outcome=expected_seo_outcome,
                     expected_business_outcome=expected_business_outcome,
-                    supporting_data={"keyword": k.keyword, "competing_urls": url_list}
+                    supporting_data={"keyword": k.keyword, "competing_urls": url_list},
                 )
             )
 
@@ -110,11 +109,11 @@ class CannibalizationRule(BaseRule):
         cannibalized_gsc = (
             session.query(
                 GSCData.keyword_id,
-                func.count(func.distinct(GSCData.page_id)).label("page_count")
+                func.count(func.distinct(GSCData.page_id)).label("page_count"),
             )
             .filter(GSCData.website_id == website_id)
-            .filter(GSCData.keyword_id != None)
-            .filter(GSCData.page_id != None)
+            .filter(GSCData.keyword_id.isnot(None))
+            .filter(GSCData.page_id.isnot(None))
             .group_by(GSCData.keyword_id)
             .having(func.count(func.distinct(GSCData.page_id)) > 1)
             .all()
@@ -146,7 +145,7 @@ class CannibalizationRule(BaseRule):
                 impact_rating=impact_level,
                 effort_rating=effort_level,
                 confidence_percent=confidence,
-                business_value_rating="High"
+                business_value_rating="High",
             )
 
             title = f"Consolidate search impressions competing for '{k.keyword}'"
@@ -167,7 +166,7 @@ class CannibalizationRule(BaseRule):
                     reason=f"Google recorded search impressions across {p_count} different pages for query '{k.keyword}'.",
                     suggested_actions=[
                         "Designate a single primary content page as the target for this query.",
-                        "Re-optimize secondary pages to target distinct, non-overlapping search intent."
+                        "Re-optimize secondary pages to target distinct, non-overlapping search intent.",
                     ],
                     page_id=None,
                     roi_score=roi_score,
@@ -179,7 +178,7 @@ class CannibalizationRule(BaseRule):
                     ),
                     expected_seo_outcome="Consolidated SEO visibility and stable Page 1 ranking.",
                     expected_business_outcome="Higher lead conversions on the master target page.",
-                    supporting_data={"keyword": k.keyword, "competing_urls": url_list}
+                    supporting_data={"keyword": k.keyword, "competing_urls": url_list},
                 )
             )
 

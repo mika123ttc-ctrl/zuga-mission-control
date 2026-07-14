@@ -1,5 +1,7 @@
 from typing import List
+
 from sqlalchemy.orm import Session
+
 from backend.models.keyword import Keyword, WebsiteKeyword
 from backend.models.page import Page
 from backend.recommendations.rules.base import BaseRule
@@ -35,12 +37,11 @@ class KeywordOpportunitiesRule(BaseRule):
                 impact_rating=impact_level,
                 effort_rating=effort_level,
                 confidence_percent=confidence,
-                business_value_rating="High"
+                business_value_rating="High",
             )
 
             # Find page associated with this keyword
             page_id = None
-            page_url = None
             keyword_slug = k.keyword.lower().replace(" ", "-")
             page_query = (
                 session.query(Page)
@@ -50,11 +51,10 @@ class KeywordOpportunitiesRule(BaseRule):
             )
             if page_query:
                 page_id = page_query.id
-                page_url = page_query.url
 
-            page_label = page_url if page_url else f"landing page for '{k.keyword}'"
-
-            title = f"Enhance page copy to capture first-page searchers for '{k.keyword}'"
+            title = (
+                f"Enhance page copy to capture first-page searchers for '{k.keyword}'"
+            )
             description = (
                 f"Your website is appearing on Page 2 of Google (position {wk.ranking}) for the search term '{k.keyword}'. "
                 f"Because this term has high visibility ({wk.impressions} impressions), making standard content updates "
@@ -69,9 +69,7 @@ class KeywordOpportunitiesRule(BaseRule):
                 f"all prospective fitness sign-ups.\n\n"
                 f"How do I fix it? You need to enrich the page copy to thoroughly satisfy user search intent without leaving this page."
             )
-            expected_seo_outcome = (
-                f"Rank improvement of +3 to +7 spots, raising search position onto the first page of Google."
-            )
+            expected_seo_outcome = "Rank improvement of +3 to +7 spots, raising search position onto the first page of Google."
             expected_business_outcome = (
                 f"Estimated monthly organic traffic increase of {(wk.impressions * 0.08):.0f} additional visitors, "
                 f"substantially growing qualified lead generation for your yoga and fitness classes."
@@ -80,7 +78,7 @@ class KeywordOpportunitiesRule(BaseRule):
             suggested_actions = [
                 f"Incorporate the phrase '{k.keyword}' and natural synonyms naturally inside your main headings and early body copy.",
                 "Review the top 3 competitor pages currently ranking on Page 1 to ensure your coverage is more thorough.",
-                "Add a frequently asked questions (FAQ) section addressing common doubts searchers have about this topic."
+                "Add a frequently asked questions (FAQ) section addressing common doubts searchers have about this topic.",
             ]
 
             recommendations.append(
@@ -99,7 +97,12 @@ class KeywordOpportunitiesRule(BaseRule):
                     why_it_matters=why_it_matters,
                     expected_seo_outcome=expected_seo_outcome,
                     expected_business_outcome=expected_business_outcome,
-                    supporting_data={"keyword": k.keyword, "ranking": wk.ranking, "impressions": wk.impressions, "clicks": wk.clicks}
+                    supporting_data={
+                        "keyword": k.keyword,
+                        "ranking": wk.ranking,
+                        "impressions": wk.impressions,
+                        "clicks": wk.clicks,
+                    },
                 )
             )
 

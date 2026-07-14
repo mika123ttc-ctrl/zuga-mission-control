@@ -39,6 +39,8 @@ select = [
 ]
 ignore = [
     "B008",  # do not perform function call Depends in argument defaults
+    "E501",  # line too long (handled by Black)
+    "C901",  # function too complex
 ]
 
 [tool.pytest.ini_options]

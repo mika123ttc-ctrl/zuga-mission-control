@@ -5,12 +5,12 @@ from sqlalchemy.pool import StaticPool
 
 import backend.database.metadata  # noqa: F401
 from backend.database.session import Base
+from backend.models.keyword import Keyword, WebsiteKeyword
 from backend.models.page import Page
-from backend.models.keyword import Keyword, WebsiteKeyword, SERPRanking
 from backend.models.search_console import GSCData
 from backend.models.website import Website
 from backend.models.workspace import Workspace
-from backend.services.parsers import parse_gsc_csv, parse_crawl_csv
+from backend.services.parsers import parse_crawl_csv, parse_gsc_csv
 
 TEST_DB_URL = "sqlite:///:memory:"
 engine = create_engine(

@@ -1,5 +1,7 @@
 from typing import List
+
 from sqlalchemy.orm import Session
+
 from backend.models.page import Page
 from backend.recommendations.rules.base import BaseRule
 from backend.recommendations.schemas import RecommendationOutput
@@ -22,7 +24,7 @@ class ThinContentRule(BaseRule):
         pages = (
             session.query(Page)
             .filter(Page.website_id == website_id)
-            .filter(Page.is_indexable == True)
+            .filter(Page.is_indexable)
             .filter(Page.status_code == 200)
             .filter(Page.word_count > 0)
             .filter(Page.word_count < self.threshold)
@@ -38,7 +40,7 @@ class ThinContentRule(BaseRule):
                 impact_rating=impact_level,
                 effort_rating=effort_level,
                 confidence_percent=confidence,
-                business_value_rating="Medium"
+                business_value_rating="Medium",
             )
 
             title = f"Expand shallow content on {p.url} to satisfy searchers"
@@ -55,17 +57,13 @@ class ThinContentRule(BaseRule):
                 f"valuable organic class registrations and web inquiries.\n\n"
                 f"How do I fix it? Expand the content by adding helpful sections, detailed benefits, instructor insights, and answering user FAQs."
             )
-            expected_seo_outcome = (
-                "Substantial boost in indexing quality, organic visibility, and keyword rank opportunities."
-            )
-            expected_business_outcome = (
-                "Increased visitor engagement, longer reading times, and greater trust, driving higher qualified class sign-ups."
-            )
+            expected_seo_outcome = "Substantial boost in indexing quality, organic visibility, and keyword rank opportunities."
+            expected_business_outcome = "Increased visitor engagement, longer reading times, and greater trust, driving higher qualified class sign-ups."
 
             suggested_actions = [
                 "Audit the top-ranking competitor pages to see what subtopics, guides, or details they cover.",
                 "Enrich your article with practical details, local training options, or step-by-step fitness routines.",
-                "Incorporate a structured FAQ section answering the most common questions related to your class topic."
+                "Incorporate a structured FAQ section answering the most common questions related to your class topic.",
             ]
 
             recommendations.append(
@@ -84,7 +82,11 @@ class ThinContentRule(BaseRule):
                     why_it_matters=why_it_matters,
                     expected_seo_outcome=expected_seo_outcome,
                     expected_business_outcome=expected_business_outcome,
-                    supporting_data={"url": p.url, "word_count": p.word_count, "threshold": self.threshold}
+                    supporting_data={
+                        "url": p.url,
+                        "word_count": p.word_count,
+                        "threshold": self.threshold,
+                    },
                 )
             )
 

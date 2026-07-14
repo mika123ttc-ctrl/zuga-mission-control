@@ -44,10 +44,10 @@ class Recommendation(BaseModel):
     why_it_matters = Column(Text, nullable=True)
     expected_seo_outcome = Column(Text, nullable=True)
     expected_business_outcome = Column(Text, nullable=True)
-    supporting_data = Column(
-        JSON().with_variant(JSONB(), "postgresql"), nullable=True
-    )
-    generator_type = Column(String(50), nullable=True, default="rule", index=True) # supports 'rule', 'ai', 'hybrid'
+    supporting_data = Column(JSON().with_variant(JSONB(), "postgresql"), nullable=True)
+    generator_type = Column(
+        String(50), nullable=True, default="rule", index=True
+    )  # supports 'rule', 'ai', 'hybrid'
 
     # Relationships
     website = relationship("Website", back_populates="recommendations")

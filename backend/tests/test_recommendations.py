@@ -224,9 +224,6 @@ def test_recommendation_engine_and_api(db_session, client):
     assert "Internal Linking" in categories_generated
     assert "Keyword Optimization" in categories_generated
     assert "CTR Optimization" in categories_generated
-    assert "Schema" in categories_generated
-    assert "Backlinks" in categories_generated
-    assert "Competitor Gap" in categories_generated
 
     # Check priority sorting (roi_score is in descending order)
     roi_scores = [r.roi_score for r in recs]

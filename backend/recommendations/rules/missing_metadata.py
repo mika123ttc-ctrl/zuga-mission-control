@@ -1,5 +1,7 @@
 from typing import List
+
 from sqlalchemy.orm import Session
+
 from backend.models.page import Page
 from backend.recommendations.rules.base import BaseRule
 from backend.recommendations.schemas import RecommendationOutput
@@ -17,7 +19,7 @@ class MissingMetadataRule(BaseRule):
         pages = (
             session.query(Page)
             .filter(Page.website_id == website_id)
-            .filter(Page.is_indexable == True)
+            .filter(Page.is_indexable)
             .filter(Page.status_code == 200)
             .all()
         )
@@ -32,7 +34,11 @@ class MissingMetadataRule(BaseRule):
                 missing.append("Main H1 Headline")
 
             if missing:
-                impact_level = "High" if "Meta Title" in missing or "Main H1 Headline" in missing else "Medium"
+                impact_level = (
+                    "High"
+                    if "Meta Title" in missing or "Main H1 Headline" in missing
+                    else "Medium"
+                )
                 effort_level = "Easy"
                 confidence = 90.0
 
@@ -40,7 +46,7 @@ class MissingMetadataRule(BaseRule):
                     impact_rating=impact_level,
                     effort_rating=effort_level,
                     confidence_percent=confidence,
-                    business_value_rating="High"
+                    business_value_rating="High",
                 )
 
                 missing_str = ", ".join(missing)
@@ -60,20 +66,22 @@ class MissingMetadataRule(BaseRule):
                     f"How do I fix it? Set a unique title tag under 60 characters, an action-oriented description under 160 characters, "
                     f"and insert a clear on-page H1 headline."
                 )
-                expected_seo_outcome = (
-                    "Optimized, inviting search engine snippets and rapid search engine indexing boosts."
-                )
-                expected_business_outcome = (
-                    "Higher user trust and increased organic clicks directly onto your program page."
-                )
+                expected_seo_outcome = "Optimized, inviting search engine snippets and rapid search engine indexing boosts."
+                expected_business_outcome = "Higher user trust and increased organic clicks directly onto your program page."
 
                 suggested_actions = []
                 if "Meta Title" in missing:
-                    suggested_actions.append("Draft a unique title under 60 characters showcasing your primary topic benefit.")
+                    suggested_actions.append(
+                        "Draft a unique title under 60 characters showcasing your primary topic benefit."
+                    )
                 if "Meta Description" in missing:
-                    suggested_actions.append("Write a descriptive summary under 160 characters inviting searchers to visit.")
+                    suggested_actions.append(
+                        "Write a descriptive summary under 160 characters inviting searchers to visit."
+                    )
                 if "Main H1 Headline" in missing:
-                    suggested_actions.append("Add a single, prominent H1 headline at the very top of the page's visible text.")
+                    suggested_actions.append(
+                        "Add a single, prominent H1 headline at the very top of the page's visible text."
+                    )
 
                 recommendations.append(
                     RecommendationOutput(
@@ -91,7 +99,7 @@ class MissingMetadataRule(BaseRule):
                         why_it_matters=why_it_matters,
                         expected_seo_outcome=expected_seo_outcome,
                         expected_business_outcome=expected_business_outcome,
-                        supporting_data={"url": p.url, "missing_elements": missing}
+                        supporting_data={"url": p.url, "missing_elements": missing},
                     )
                 )
 
