@@ -5,11 +5,11 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from backend.crawlers.site_crawler import run_crawler_sync
 from backend.database.session import get_db
 from backend.models.crawl_job import CrawlJob
 from backend.models.page import Page
 from backend.models.website import Website
-from backend.crawlers.site_crawler import run_crawler_sync
 
 router = APIRouter(prefix="/crawl")
 

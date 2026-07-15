@@ -4,12 +4,15 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 import backend.database.metadata  # noqa: F401
-from backend.database.session import Base, SessionLocal
+from backend.crawlers.site_crawler import (
+    SiteCrawler,
+    extract_schema_types,
+)
+from backend.database.session import Base
 from backend.models.crawl_job import CrawlJob
-from backend.models.page import Page, InternalLink, SchemaMarkup
+from backend.models.page import InternalLink, Page, SchemaMarkup
 from backend.models.website import Website
 from backend.models.workspace import Workspace
-from backend.crawlers.site_crawler import extract_schema_types, SiteCrawler, run_crawler_sync
 
 TEST_DB_URL = "sqlite:///:memory:"
 engine = create_engine(
@@ -225,6 +228,7 @@ def test_crawl_issues_rule(db):
 
 def test_crawl_api_endpoints(db, monkeypatch):
     from fastapi.testclient import TestClient
+
     from backend.app.main import app
     from backend.database.session import get_db
 
@@ -254,12 +258,12 @@ def test_crawl_api_endpoints(db, monkeypatch):
         assert response.json()["id"] == job_id
 
         # 4. Test GET /api/v1/crawl/status with website_id
-        response = client.get(f"/api/v1/crawl/status?website_id=1")
+        response = client.get("/api/v1/crawl/status?website_id=1")
         assert response.status_code == 200
         assert response.json()["id"] == job_id
 
         # 5. Test GET /api/v1/crawl/results with website_id
-        response = client.get(f"/api/v1/crawl/results?website_id=1")
+        response = client.get("/api/v1/crawl/results?website_id=1")
         assert response.status_code == 200
         assert isinstance(response.json(), list)
 

@@ -8,7 +8,6 @@ from urllib.parse import urljoin, urlparse
 
 import httpx
 from bs4 import BeautifulSoup
-from sqlalchemy.orm import Session
 
 from backend.database.session import SessionLocal
 from backend.models.crawl_job import CrawlJob
@@ -435,7 +434,7 @@ class SiteCrawler:
             db.commit()
 
             # 5. Compute and update page inlink and outlink metrics
-            for url, page_id in url_to_page_id.items():
+            for _url, page_id in url_to_page_id.items():
                 inlinks_count = db.query(InternalLink).filter(InternalLink.target_page_id == page_id).count()
                 outlinks_count = db.query(InternalLink).filter(InternalLink.source_page_id == page_id).count()
 

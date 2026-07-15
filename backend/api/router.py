@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from backend.api import health, recommendations, crawl
+from backend.api import crawl, health, recommendations
 
 api_router = APIRouter()
 
