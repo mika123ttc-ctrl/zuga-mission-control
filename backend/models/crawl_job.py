@@ -12,7 +12,9 @@ class CrawlJob(BaseModel):
     website_id = Column(
         ForeignKey("websites.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    status = Column(String(50), default="queued", nullable=False)  # queued, running, completed, failed, cancelled
+    status = Column(
+        String(50), default="queued", nullable=False
+    )  # queued, running, completed, failed, cancelled
     total_pages = Column(Integer, default=0, nullable=False)
     remaining_pages = Column(Integer, default=0, nullable=False)
     started_at = Column(DateTime, nullable=True)

@@ -19,11 +19,7 @@ class CrawlIssuesRule(BaseRule):
         recommendations = []
 
         # Fetch indexable pages
-        pages = (
-            session.query(Page)
-            .filter(Page.website_id == website_id)
-            .all()
-        )
+        pages = session.query(Page).filter(Page.website_id == website_id).all()
 
         active_pages = [p for p in pages if p.is_indexable and p.status_code == 200]
         page_by_id = {p.id: p for p in pages}
@@ -42,11 +38,13 @@ class CrawlIssuesRule(BaseRule):
 
             if source_page and target_page:
                 if target_page.status_code and target_page.status_code >= 400:
-                    broken_by_source[source_page].append({
-                        "target_url": target_page.url,
-                        "status_code": target_page.status_code,
-                        "anchor_text": link.anchor_text or ""
-                    })
+                    broken_by_source[source_page].append(
+                        {
+                            "target_url": target_page.url,
+                            "status_code": target_page.status_code,
+                            "anchor_text": link.anchor_text or "",
+                        }
+                    )
 
         for src_page, dead_links in broken_by_source.items():
             impact_level = "High"
@@ -86,7 +84,7 @@ class CrawlIssuesRule(BaseRule):
                     suggested_actions=[
                         "Locate the link element on the page content.",
                         "Update the link URL to point directly to an active, valid page.",
-                        "If the target page is deleted, remove the link markup or redirect the target page."
+                        "If the target page is deleted, remove the link markup or redirect the target page.",
                     ],
                     page_id=src_page.id,
                     roi_score=roi_score,
@@ -133,7 +131,7 @@ class CrawlIssuesRule(BaseRule):
                         reason="Page is indexable but has zero incoming internal links pointing to it.",
                         suggested_actions=[
                             "Add contextual internal links pointing to this page from high-authority live pages.",
-                            "Include this URL in your main navigation or site sitemap if highly critical."
+                            "Include this URL in your main navigation or site sitemap if highly critical.",
                         ],
                         page_id=p.id,
                         roi_score=roi_score,
@@ -186,7 +184,7 @@ class CrawlIssuesRule(BaseRule):
                             reason=f"Found {len(missing_alt_images)} image asset(s) with missing or empty alt text attributes.",
                             suggested_actions=[
                                 "Locate the affected image tag inside the HTML.",
-                                "Insert a descriptive, concise alt attribute explaining what the image displays (e.g., 'yoga warrior pose trainer')."
+                                "Insert a descriptive, concise alt attribute explaining what the image displays (e.g., 'yoga warrior pose trainer').",
                             ],
                             page_id=p.id,
                             roi_score=roi_score,
@@ -198,14 +196,21 @@ class CrawlIssuesRule(BaseRule):
                             ),
                             expected_seo_outcome="Better organic visibility and indexation in image-specific search results.",
                             expected_business_outcome="Improved web compliance and a boost in referral visitors from image results.",
-                            supporting_data={"url": p.url, "missing_alt_count": len(missing_alt_images), "affected_images": missing_alt_images[:5]},
+                            supporting_data={
+                                "url": p.url,
+                                "missing_alt_count": len(missing_alt_images),
+                                "affected_images": missing_alt_images[:5],
+                            },
                         )
                     )
 
         # 4. Detect Missing Schema Markup
         for p in active_pages:
             # Check if this page has an associated SchemaMarkup record
-            schema_exists = session.query(SchemaMarkup).filter(SchemaMarkup.page_id == p.id).first() is not None
+            schema_exists = (
+                session.query(SchemaMarkup).filter(SchemaMarkup.page_id == p.id).first()
+                is not None
+            )
             if not schema_exists:
                 impact_level = "Medium"
                 effort_level = "Easy"
@@ -233,7 +238,7 @@ class CrawlIssuesRule(BaseRule):
                         reason="Page does not contain any application/ld+json script structured data elements.",
                         suggested_actions=[
                             "Select the relevant Schema type for this page (e.g., Article, Course, FAQ, Event).",
-                            "Generate and inject a standard JSON-LD script block inside the head section of the page's HTML."
+                            "Generate and inject a standard JSON-LD script block inside the head section of the page's HTML.",
                         ],
                         page_id=p.id,
                         roi_score=roi_score,

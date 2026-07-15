@@ -16,6 +16,7 @@ router = APIRouter(prefix="/crawl")
 
 # --- Schemas ---
 
+
 class CrawlRequest(BaseModel):
     website_id: int
     max_pages: Optional[int] = Field(100, description="Maximum pages to crawl")
@@ -59,11 +60,12 @@ class PageCrawlResponse(BaseModel):
 
 # --- Endpoints ---
 
+
 @router.post("", response_model=CrawlJobResponse, status_code=202)
 def start_crawl(
     payload: CrawlRequest,
     background_tasks: BackgroundTasks,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
 ):
     """
     Triggers an asynchronous website crawl starting from the website's homepage.
@@ -77,22 +79,20 @@ def start_crawl(
         )
 
     # 2. Check if a crawl is already running for this website
-    active_job = db.query(CrawlJob).filter(
-        CrawlJob.website_id == payload.website_id,
-        CrawlJob.status == "running"
-    ).first()
+    active_job = (
+        db.query(CrawlJob)
+        .filter(CrawlJob.website_id == payload.website_id, CrawlJob.status == "running")
+        .first()
+    )
     if active_job:
         raise HTTPException(
             status_code=409,
-            detail=f"A crawl job is already running for website ID {payload.website_id}."
+            detail=f"A crawl job is already running for website ID {payload.website_id}.",
         )
 
     # 3. Create a new queued CrawlJob
     job = CrawlJob(
-        website_id=payload.website_id,
-        status="queued",
-        total_pages=0,
-        remaining_pages=0
+        website_id=payload.website_id, status="queued", total_pages=0, remaining_pages=0
     )
     db.add(job)
     db.commit()
@@ -103,7 +103,7 @@ def start_crawl(
         run_crawler_sync,
         website_id=payload.website_id,
         job_id=job.id,
-        max_pages=payload.max_pages
+        max_pages=payload.max_pages,
     )
 
     return job
@@ -112,8 +112,10 @@ def start_crawl(
 @router.get("/status", response_model=CrawlJobResponse)
 def get_crawl_status(
     job_id: Optional[int] = Query(None, description="Filter by crawl job ID"),
-    website_id: Optional[int] = Query(None, description="Get the latest crawl job status for a website"),
-    db: Session = Depends(get_db)
+    website_id: Optional[int] = Query(
+        None, description="Get the latest crawl job status for a website"
+    ),
+    db: Session = Depends(get_db),
 ):
     """
     Retrieves the status and progress metrics of a crawl job.
@@ -128,10 +130,16 @@ def get_crawl_status(
         return job
 
     if website_id is not None:
-        job = db.query(CrawlJob).filter(CrawlJob.website_id == website_id).order_by(CrawlJob.id.desc()).first()
+        job = (
+            db.query(CrawlJob)
+            .filter(CrawlJob.website_id == website_id)
+            .order_by(CrawlJob.id.desc())
+            .first()
+        )
         if not job:
             raise HTTPException(
-                status_code=404, detail=f"No crawl jobs found for website ID {website_id}."
+                status_code=404,
+                detail=f"No crawl jobs found for website ID {website_id}.",
             )
         return job
 
@@ -139,7 +147,7 @@ def get_crawl_status(
     # Let's raise a 400 to guide the client.
     raise HTTPException(
         status_code=400,
-        detail="Must provide either job_id or website_id query parameter."
+        detail="Must provide either job_id or website_id query parameter.",
     )
 
 
@@ -147,7 +155,7 @@ def get_crawl_status(
 def get_crawl_results(
     job_id: Optional[int] = Query(None, description="Filter by crawl job ID"),
     website_id: Optional[int] = Query(None, description="Filter by website ID"),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
 ):
     """
     Retrieves the parsed/crawled pages and metrics for a website or crawl job.
@@ -168,7 +176,7 @@ def get_crawl_results(
     if target_website_id is None:
         raise HTTPException(
             status_code=400,
-            detail="Must provide either job_id or website_id query parameter."
+            detail="Must provide either job_id or website_id query parameter.",
         )
 
     # Fetch and return pages

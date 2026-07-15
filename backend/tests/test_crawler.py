@@ -53,10 +53,7 @@ def test_extract_schema_types():
         "@context": "https://schema.org",
         "@type": "Organization",
         "name": "Zuga Fitness",
-        "logo": {
-            "@type": "ImageObject",
-            "url": "https://testsite.com/logo.png"
-        }
+        "logo": {"@type": "ImageObject", "url": "https://testsite.com/logo.png"},
     }
     types = extract_schema_types(data)
     assert "Organization" in types
@@ -81,6 +78,7 @@ async def test_crawler_execution_basic(db, monkeypatch):
     # Mock fetch_robots_txt & fetch_sitemaps to do nothing
     async def mock_robots(self, client):
         pass
+
     async def mock_sitemaps(self, client):
         pass
 
@@ -101,11 +99,17 @@ async def test_crawler_execution_basic(db, monkeypatch):
                 "word_count": 150,
                 "external_links": ["https://external.com"],
                 "images": [
-                    {"url": "https://testsite.com/image.jpg", "alt": "A beautiful photo"},
-                    {"url": "https://testsite.com/no-alt.jpg", "alt": None}
+                    {
+                        "url": "https://testsite.com/image.jpg",
+                        "alt": "A beautiful photo",
+                    },
+                    {"url": "https://testsite.com/no-alt.jpg", "alt": None},
                 ],
                 "schemas": [
-                    {"types": ["Organization"], "json": {"@type": "Organization", "name": "Test Org"}}
+                    {
+                        "types": ["Organization"],
+                        "json": {"@type": "Organization", "name": "Test Org"},
+                    }
                 ],
                 "last_modified": "Wed, 21 Oct 2015 07:28:00 GMT",
                 "response_time": 0.12,
@@ -175,8 +179,8 @@ def test_crawl_issues_rule(db):
         is_indexable=True,
         images_data=[
             {"url": "img1.png", "alt": ""},
-            {"url": "img2.png", "alt": "Valid Alt"}
-        ]
+            {"url": "img2.png", "alt": "Valid Alt"},
+        ],
     )
     # 2. Page with dead internal link and orphan page
     p2 = Page(
@@ -186,7 +190,7 @@ def test_crawl_issues_rule(db):
         status_code=200,
         is_indexable=True,
         inlinks_count=0,  # orphan
-        images_data=[]
+        images_data=[],
     )
     # 3. Dead page
     p3 = Page(
@@ -194,7 +198,7 @@ def test_crawl_issues_rule(db):
         website_id=1,
         url="https://testsite.com/p3",
         status_code=404,
-        is_indexable=False
+        is_indexable=False,
     )
     db.add_all([p1, p2, p3])
     db.commit()
@@ -205,7 +209,7 @@ def test_crawl_issues_rule(db):
         website_id=1,
         source_page_id=10,
         target_page_id=30,
-        anchor_text="Dead link"
+        anchor_text="Dead link",
     )
     db.add(link)
     db.commit()

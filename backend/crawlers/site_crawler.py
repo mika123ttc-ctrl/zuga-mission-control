@@ -62,7 +62,9 @@ class SiteCrawler:
         # Queues and records
         self.queued_urls: Set[str] = set()
         self.crawled_data: Dict[str, Dict[str, Any]] = {}
-        self.discovered_internal_links: List[Tuple[str, str, str, bool]] = []  # (source, target, anchor, is_nofollow)
+        self.discovered_internal_links: List[Tuple[str, str, str, bool]] = (
+            []
+        )  # (source, target, anchor, is_nofollow)
 
     def is_disallowed(self, url: str) -> bool:
         """Checks if a URL path is disallowed by parsed robots.txt rules."""
@@ -103,7 +105,7 @@ class SiteCrawler:
                     # Track User-Agent
                     if line.lower().startswith("user-agent:"):
                         ua = line.split(":", 1)[1].strip()
-                        user_agent_all = (ua == "*")
+                        user_agent_all = ua == "*"
 
                     # If active user-agent is *, look at Disallow
                     elif line.lower().startswith("disallow:") and user_agent_all:
@@ -112,7 +114,9 @@ class SiteCrawler:
                             # Convert simple glob patterns to regex
                             regex_rule = rule.replace("*", ".*").replace("?", "\\?")
                             try:
-                                self.robots_disallowed.append(re.compile(f"^{regex_rule}"))
+                                self.robots_disallowed.append(
+                                    re.compile(f"^{regex_rule}")
+                                )
                             except re.error:
                                 pass
 
@@ -121,14 +125,20 @@ class SiteCrawler:
                         sitemap_url = line.split(":", 1)[1].strip()
                         if sitemap_url:
                             self.sitemaps_discovered.append(sitemap_url)
-                logger.info(f"Fetched robots.txt. Disallowed patterns: {len(self.robots_disallowed)}, Sitemaps: {len(self.sitemaps_discovered)}")
+                logger.info(
+                    f"Fetched robots.txt. Disallowed patterns: {len(self.robots_disallowed)}, Sitemaps: {len(self.sitemaps_discovered)}"
+                )
         except Exception as e:
             logger.warning(f"Failed to fetch robots.txt at {robots_url}: {str(e)}")
 
     async def fetch_sitemaps(self, client: httpx.AsyncClient):
         """Asynchronously parses sitemaps to discover candidate URLs."""
         # Check standard sitemap path if none found in robots.txt
-        sitemaps = self.sitemaps_discovered if self.sitemaps_discovered else [f"{self.start_url}/sitemap.xml"]
+        sitemaps = (
+            self.sitemaps_discovered
+            if self.sitemaps_discovered
+            else [f"{self.start_url}/sitemap.xml"]
+        )
         for sitemap_url in sitemaps:
             try:
                 res = await client.get(sitemap_url, timeout=self.timeout)
@@ -137,9 +147,13 @@ class SiteCrawler:
                     urls = re.findall(r"<loc>(.*?)</loc>", res.text)
                     for u in urls:
                         u_cleaned = self.clean_url(u)
-                        if self.is_internal(u_cleaned) and not self.is_disallowed(u_cleaned):
+                        if self.is_internal(u_cleaned) and not self.is_disallowed(
+                            u_cleaned
+                        ):
                             self.queued_urls.add(u_cleaned)
-                    logger.info(f"Discovered {len(urls)} URLs from sitemap {sitemap_url}")
+                    logger.info(
+                        f"Discovered {len(urls)} URLs from sitemap {sitemap_url}"
+                    )
             except Exception as e:
                 logger.warning(f"Failed to fetch sitemap {sitemap_url}: {str(e)}")
 
@@ -181,7 +195,9 @@ class SiteCrawler:
                     page_data["title"] = soup.title.string.strip()
 
                 # Meta Description
-                meta_desc = soup.find("meta", attrs={"name": "description"}) or soup.find("meta", attrs={"property": "og:description"})
+                meta_desc = soup.find(
+                    "meta", attrs={"name": "description"}
+                ) or soup.find("meta", attrs={"property": "og:description"})
                 if meta_desc and meta_desc.get("content"):
                     page_data["meta_description"] = meta_desc.get("content").strip()
 
@@ -191,7 +207,9 @@ class SiteCrawler:
                     page_data["h1"] = h1.get_text().strip()
 
                 # H2s
-                page_data["h2s"] = [h2.get_text().strip() for h2 in soup.find_all("h2") if h2.get_text()]
+                page_data["h2s"] = [
+                    h2.get_text().strip() for h2 in soup.find_all("h2") if h2.get_text()
+                ]
 
                 # Canonical URL
                 canonical_link = soup.find("link", rel="canonical")
@@ -209,13 +227,13 @@ class SiteCrawler:
                 for script in schema_scripts:
                     if script.string:
                         import json
+
                         try:
                             schema_json = json.loads(script.string.strip())
                             schema_types = extract_schema_types(schema_json)
-                            page_data["schemas"].append({
-                                "types": schema_types,
-                                "json": schema_json
-                            })
+                            page_data["schemas"].append(
+                                {"types": schema_types, "json": schema_json}
+                            )
                         except Exception:
                             pass
 
@@ -225,15 +243,19 @@ class SiteCrawler:
                     if img_src:
                         img_abs_url = urljoin(url, img_src)
                         img_alt = img.get("alt")
-                        page_data["images"].append({
-                            "url": img_abs_url,
-                            "alt": img_alt.strip() if img_alt is not None else None
-                        })
+                        page_data["images"].append(
+                            {
+                                "url": img_abs_url,
+                                "alt": img_alt.strip() if img_alt is not None else None,
+                            }
+                        )
 
                 # Links extraction
                 for a in soup.find_all("a", href=True):
                     href = a["href"].strip()
-                    if not href or href.startswith(("#", "mailto:", "tel:", "javascript:")):
+                    if not href or href.startswith(
+                        ("#", "mailto:", "tel:", "javascript:")
+                    ):
                         continue
 
                     full_link = self.clean_url(urljoin(url, href))
@@ -241,9 +263,14 @@ class SiteCrawler:
                     is_nofollow = "nofollow" in a.get("rel", [])
 
                     if self.is_internal(full_link):
-                        self.discovered_internal_links.append((url, full_link, anchor_text, is_nofollow))
+                        self.discovered_internal_links.append(
+                            (url, full_link, anchor_text, is_nofollow)
+                        )
                         # Return to queue
-                        if full_link not in self.crawled_data and full_link not in self.queued_urls:
+                        if (
+                            full_link not in self.crawled_data
+                            and full_link not in self.queued_urls
+                        ):
                             self.queued_urls.add(full_link)
                     else:
                         page_data["external_links"].append(full_link)
@@ -281,7 +308,9 @@ class SiteCrawler:
             headers = {
                 "User-Agent": "ZugaMissionControlCrawler/1.0 (+https://zugafitness.com)"
             }
-            async with httpx.AsyncClient(headers=headers, follow_redirects=True, timeout=self.timeout) as client:
+            async with httpx.AsyncClient(
+                headers=headers, follow_redirects=True, timeout=self.timeout
+            ) as client:
                 # Discover rules and sitemaps
                 await self.fetch_robots_txt(client)
                 await self.fetch_sitemaps(client)
@@ -300,7 +329,7 @@ class SiteCrawler:
                 # Queue consumer loop
                 while self.queued_urls and len(self.crawled_data) < self.max_pages:
                     # Select batch of URLs to fetch concurrently
-                    batch = list(self.queued_urls)[:self.concurrency]
+                    batch = list(self.queued_urls)[: self.concurrency]
                     for b_url in batch:
                         self.queued_urls.remove(b_url)
 
@@ -344,7 +373,9 @@ class SiteCrawler:
                     if job:
                         total_found = len(self.crawled_data) + len(self.queued_urls)
                         job.total_pages = total_found
-                        job.remaining_pages = max(0, total_found - len(self.crawled_data))
+                        job.remaining_pages = max(
+                            0, total_found - len(self.crawled_data)
+                        )
                         db.commit()
 
             # 3. Save Crawled Pages to Database
@@ -352,12 +383,16 @@ class SiteCrawler:
             today = datetime.utcnow()
 
             for url, data in self.crawled_data.items():
-                is_indexable = data["status_code"] == 200 and not self.is_disallowed(url)
+                is_indexable = data["status_code"] == 200 and not self.is_disallowed(
+                    url
+                )
 
                 # Check for existing page record
-                page_db = db.query(Page).filter(
-                    Page.website_id == self.website_id, Page.url == url
-                ).first()
+                page_db = (
+                    db.query(Page)
+                    .filter(Page.website_id == self.website_id, Page.url == url)
+                    .first()
+                )
 
                 if page_db:
                     page_db.status_code = data["status_code"]
@@ -398,7 +433,9 @@ class SiteCrawler:
 
                 # Save JSON-LD Schema Markups
                 # Clear existing schema markups for this page
-                db.query(SchemaMarkup).filter(SchemaMarkup.page_id == page_db.id).delete()
+                db.query(SchemaMarkup).filter(
+                    SchemaMarkup.page_id == page_db.id
+                ).delete()
 
                 for s in data["schemas"]:
                     if s["types"]:
@@ -407,7 +444,7 @@ class SiteCrawler:
                         schema_rec = SchemaMarkup(
                             page_id=page_db.id,
                             schema_type=primary_type[:100],  # trim if needed
-                            json_data=s["json"]
+                            json_data=s["json"],
                         )
                         db.add(schema_rec)
 
@@ -415,9 +452,16 @@ class SiteCrawler:
 
             # 4. Save Internal Link relationships
             # Clear existing internal links for this website to prevent duplicating
-            db.query(InternalLink).filter(InternalLink.website_id == self.website_id).delete()
+            db.query(InternalLink).filter(
+                InternalLink.website_id == self.website_id
+            ).delete()
 
-            for source_url, target_url, anchor, is_nofollow in self.discovered_internal_links:
+            for (
+                source_url,
+                target_url,
+                anchor,
+                is_nofollow,
+            ) in self.discovered_internal_links:
                 src_id = url_to_page_id.get(source_url)
                 tgt_id = url_to_page_id.get(target_url)
                 if src_id and tgt_id:
@@ -427,7 +471,7 @@ class SiteCrawler:
                         source_page_id=src_id,
                         target_page_id=tgt_id,
                         anchor_text=anchor[:512] if anchor else "",
-                        is_nofollow=is_nofollow
+                        is_nofollow=is_nofollow,
                     )
                     db.add(link_rec)
 
@@ -435,8 +479,16 @@ class SiteCrawler:
 
             # 5. Compute and update page inlink and outlink metrics
             for _url, page_id in url_to_page_id.items():
-                inlinks_count = db.query(InternalLink).filter(InternalLink.target_page_id == page_id).count()
-                outlinks_count = db.query(InternalLink).filter(InternalLink.source_page_id == page_id).count()
+                inlinks_count = (
+                    db.query(InternalLink)
+                    .filter(InternalLink.target_page_id == page_id)
+                    .count()
+                )
+                outlinks_count = (
+                    db.query(InternalLink)
+                    .filter(InternalLink.source_page_id == page_id)
+                    .count()
+                )
 
                 page_db = db.query(Page).filter(Page.id == page_id).first()
                 if page_db:
@@ -453,7 +505,9 @@ class SiteCrawler:
                 db.commit()
 
             # 7. Automatically trigger RecommendationEngine upon successful completion!
-            RecommendationEngine().generate_recommendations(session=db, website_id=self.website_id, persist=True)
+            RecommendationEngine().generate_recommendations(
+                session=db, website_id=self.website_id, persist=True
+            )
 
         except Exception as e:
             logger.error(f"Error during crawler execution: {str(e)}", exc_info=True)
