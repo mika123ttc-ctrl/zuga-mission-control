@@ -10,6 +10,7 @@ from backend.models import (  # noqa: F401
     BacklinkOpportunity,
     Competitor,
     CompetitorPage,
+    CrawlJob,
     GAData,
     GSCData,
     InternalLink,

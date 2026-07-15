@@ -1,5 +1,6 @@
 from backend.models.backlink import Backlink, BacklinkOpportunity
 from backend.models.base import BaseModel
+from backend.models.crawl_job import CrawlJob
 from backend.models.keyword import Keyword, KeywordCluster, SERPRanking, WebsiteKeyword
 from backend.models.page import InternalLink, Page, SchemaMarkup
 from backend.models.recommendation import Article, Recommendation, Task
@@ -30,4 +31,5 @@ __all__ = [
     "GSCData",
     "GAData",
     "Report",
+    "CrawlJob",
 ]

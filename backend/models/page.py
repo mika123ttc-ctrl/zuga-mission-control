@@ -35,6 +35,9 @@ class Page(BaseModel):
     outlinks_count = Column(Integer, default=0, nullable=False)
     response_time = Column(Float, nullable=True)
     last_modified = Column(String(255), nullable=True)
+    h2s = Column(JSON().with_variant(JSONB(), "postgresql"), nullable=True)
+    external_links = Column(JSON().with_variant(JSONB(), "postgresql"), nullable=True)
+    images_data = Column(JSON().with_variant(JSONB(), "postgresql"), nullable=True)
 
     # Relationships
     website = relationship("Website", back_populates="pages")
